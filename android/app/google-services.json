@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "888152736602",
+    "project_id": "cicd-3068a",
+    "storage_bucket": "cicd-3068a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:888152736602:android:c46db5d0ce54509eaf2963",
+        "android_client_info": {
+          "package_name": "com.example.daftare"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDMEDD3vHvOXz-CCclBrnFlh2lJEpJ2uV8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

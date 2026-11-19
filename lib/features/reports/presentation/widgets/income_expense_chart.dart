@@ -1,0 +1,137 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:daftare/core/constants/app_sizes.dart';
+import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/features/reports/domain/entities/report_bucket.dart';
+
+const double _barWidth = 10;
+const double _centsPerUnit = 100;
+const double _chartHeight = 180;
+
+class IncomeExpenseChart extends StatelessWidget {
+  const IncomeExpenseChart({required this.buckets, super.key});
+
+  final List<ReportBucket> buckets;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.pageGutter),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSizes.radius),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(AppStrings.incomeAndExpenses, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              _LegendItem(
+                  color: AppColors.primary, label: AppStrings.incomeLabel),
+              const SizedBox(width: 16),
+              _LegendItem(
+                  color: AppColors.accent, label: AppStrings.expenseLabel),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: _chartHeight,
+            child: BarChart(
+              BarChartData(
+                alignment: BarChartAlignment.spaceAround,
+                gridData: const FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                titlesData: FlTitlesData(
+                  leftTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 28,
+                      getTitlesWidget: (value, meta) {
+                        final index = value.toInt();
+                        if (index < 0 || index >= buckets.length) {
+                          return const SizedBox.shrink();
+                        }
+                        return SideTitleWidget(
+                          meta: meta,
+                          child: Text(
+                            buckets[index].label,
+                            style: textTheme.labelSmall?.copyWith(
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                barGroups: [
+                  for (var i = 0; i < buckets.length; i++)
+                    BarChartGroupData(
+                      x: i,
+                      barRods: [
+                        BarChartRodData(
+                          toY: buckets[i].incomeCents / _centsPerUnit,
+                          color: AppColors.primary,
+                          width: _barWidth,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                        BarChartRodData(
+                          toY: buckets[i].expenseCents / _centsPerUnit,
+                          color: AppColors.accent,
+                          width: _barWidth,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: AppColors.muted,
+              ),
+        ),
+      ],
+    );
+  }
+}
