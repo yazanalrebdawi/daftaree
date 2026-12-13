@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
 
 class InvoiceShareSection extends StatelessWidget {
@@ -9,13 +9,11 @@ class InvoiceShareSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Column(
       children: [
         Text(
           AppStrings.shareDirectlyHint,
-          style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+          style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
         ),
         const SizedBox(height: 12),
         Row(
@@ -49,7 +47,7 @@ class InvoiceShareSection extends StatelessWidget {
           child: Text(
             AppStrings.printReadyNote,
             textAlign: TextAlign.center,
-            style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+            style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
           ),
         ),
       ],

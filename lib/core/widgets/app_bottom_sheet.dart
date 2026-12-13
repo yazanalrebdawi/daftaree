@@ -1,6 +1,6 @@
+import 'package:daftare/core/theme/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
-import 'package:daftare/core/theme/app_colors.dart';
 
 /// Shared bottom sheet: title and subtitle on the start side, a close button
 /// opposite, and the form as the body. Open it with [AppBottomSheet.show].
@@ -36,8 +36,6 @@ class AppBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
@@ -80,11 +78,11 @@ class AppBottomSheet extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title, style: textTheme.headlineSmall),
+                          Text(title, style: UI.typography.headlineSmall),
                           const SizedBox(height: 4),
                           Text(
                             subtitle,
-                            style: textTheme.bodySmall?.copyWith(
+                            style: UI.typography.bodySmall.copyWith(
                               color: AppColors.muted,
                             ),
                           ),

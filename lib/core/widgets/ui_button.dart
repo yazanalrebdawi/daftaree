@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
-import 'package:daftare/core/theme/app_colors.dart';
-import 'package:daftare/core/theme/app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
 
 class _ButtonStyleConfig {
   const _ButtonStyleConfig({
@@ -48,10 +47,12 @@ class _BaseButton extends StatelessWidget {
     this.borderColor,
     this.borderRadius,
     this.labelStyle,
+    this.validate,
   });
 
   final String label;
   final VoidCallback? onPressed;
+  final bool Function()? validate;
   final _ButtonStyleConfig styleConfig;
   final bool isLoading, expanded;
   final double? width, height, borderRadius;
@@ -63,6 +64,7 @@ class _BaseButton extends StatelessWidget {
     final button = _ButtonSurface(
       label: label,
       onPressed: onPressed,
+      validate: validate,
       styleConfig: styleConfig,
       isLoading: isLoading,
       expanded: expanded,
@@ -101,10 +103,12 @@ class _ButtonSurface extends StatelessWidget {
     this.borderColor,
     this.borderRadius,
     this.labelStyle,
+    this.validate,
   });
 
   final String label;
   final VoidCallback? onPressed;
+  final bool Function()? validate;
   final _ButtonStyleConfig styleConfig;
   final bool isLoading, expanded;
   final double? width, height, borderRadius;
@@ -122,7 +126,7 @@ class _ButtonSurface extends StatelessWidget {
     return SizedBox(
       height: effectiveHeight,
       child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
+        onPressed: isLoading ? null : _pressAction(onPressed, validate),
         style: ElevatedButton.styleFrom(
           backgroundColor: effectiveBackground,
           foregroundColor: effectiveForeground,
@@ -162,7 +166,8 @@ class _ButtonSurface extends StatelessWidget {
             : Text(
                 label,
                 style: labelStyle ??
-                    AppTextStyles.heading(const TextStyle(fontSize: 16))
+                    UI.typography
+                        .heading(const TextStyle(fontSize: 16))
                         .copyWith(color: effectiveForeground),
               ),
       ),
@@ -185,10 +190,12 @@ class UIButton {
     Color? backgroundColor,
     Color? foregroundColor,
     TextStyle? labelStyle,
+    bool Function()? validate,
   }) {
     return _BaseButton(
       label: label,
       onPressed: onPressed,
+      validate: validate,
       styleConfig: _ButtonStyleConfig.primary,
       isLoading: isLoading,
       expanded: expanded,
@@ -213,10 +220,12 @@ class UIButton {
     Color? borderColor,
     double? borderRadius,
     TextStyle? labelStyle,
+    bool Function()? validate,
   }) {
     return _BaseButton(
       label: label,
       onPressed: onPressed,
+      validate: validate,
       styleConfig: _ButtonStyleConfig.outlined,
       isLoading: isLoading,
       expanded: expanded,
@@ -229,4 +238,13 @@ class UIButton {
       labelStyle: labelStyle,
     );
   }
+}
+
+/// Runs [validate] before [onPressed]. A false result blocks the press.
+VoidCallback? _pressAction(VoidCallback? onPressed, bool Function()? validate) {
+  if (onPressed == null) return null;
+  if (validate == null) return onPressed;
+  return () {
+    if (validate()) onPressed();
+  };
 }

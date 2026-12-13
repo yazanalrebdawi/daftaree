@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 
 /// Page title on the start side and the app name on the other side, as in the design.
 class AppPageHeader extends StatelessWidget {
@@ -10,15 +10,13 @@ class AppPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: textTheme.headlineSmall),
+        Text(title, style: UI.typography.headlineSmall),
         Text(
           AppStrings.appName,
-          style: textTheme.labelLarge?.copyWith(color: AppColors.muted),
+          style: UI.typography.labelLarge.copyWith(color: AppColors.muted),
         ),
       ],
     );

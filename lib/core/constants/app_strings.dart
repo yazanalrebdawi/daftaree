@@ -4,10 +4,8 @@ abstract final class AppStrings {
 
   // Register
   static const String registerTitle = 'أهلًا بشغلك الجديد';
-  static const String registerSubtitle =
-      'تطبيق المحاسبة والفوترة الذي للمحلات الصغيرة';
+  static const String registerSubtitle = 'أنشئ حسابك وابدأ بتسجيل حركاتك.';
   static const String registerButton = 'بدء استخدام دفتري';
-  static const String registerFooter = 'حسابات بسيطة. شغل أريح.';
   static const String shopNameLabel = 'اسم المحل / النشاط التجاري';
   static const String shopNameHint = 'مثال: دكان أبو أحمد';
   static const String currencyLabel = 'العملة الأساسية للحساب';
@@ -19,18 +17,29 @@ abstract final class AppStrings {
 
   // Login
   static const String loginTitle = 'مرحبًا بعودتك';
-  static const String loginSubtitle = 'دفترك جاهز، كمّل من وين وقفت.';
+  static const String loginSubtitle =
+      'سجّل الدخول لمتابعة دفترك. بياناتك محفوظة وحساباتك معك دائماً.';
   static const String loginButton = 'تسجيل الدخول';
-  static const String loginFooter = 'بياناتك محفوظة، وحساباتك معك دائمًا.';
   static const String forgotPassword = 'نسيت كلمة السر؟';
-  static const String createAccount = 'إنشاء حساب جديد';
+  static const String noAccountPrompt = 'ما عندي حساب؟';
+  static const String createAccount = 'إنشاء حساب';
 
   // Shared fields
   static const String phoneLabel = 'رقم الهاتف المحمول';
-  static const String phoneHint = '0912 345 678';
+  static const String phoneHint = '912 345 678';
   static const String passwordLabel = 'كلمة السر';
   static const String passwordHint = '••••••••';
   static const String passwordConfirmLabel = 'تأكيد كلمة السر';
+
+  // Validation
+  static const String phoneRequired = 'أدخل رقم الهاتف';
+  static const String phoneInvalid = 'أدخل 9 أرقام بعد +963';
+  static const String passwordRequired = 'أدخل كلمة السر';
+  static const String passwordTooShort =
+      'كلمة السر قصيرة. استخدم 8 أحرف على الأقل';
+  static const String passwordConfirmRequired = 'أكد كلمة السر';
+  static const String passwordMismatch = 'كلمتا السر غير متطابقتين';
+  static const String shopNameRequired = 'أدخل اسم المحل';
 
   // Navigation
   static const String navHome = 'الرئيسية';

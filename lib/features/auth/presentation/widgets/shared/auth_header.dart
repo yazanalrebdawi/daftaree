@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_assets.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 
-/// App name on the start side and logo on the end side, as in the design.
 class AuthHeader extends StatelessWidget {
   const AuthHeader({super.key});
 
@@ -15,7 +14,7 @@ class AuthHeader extends StatelessWidget {
       children: [
         Text(
           AppStrings.appName,
-          style: Theme.of(context).textTheme.headlineMedium,
+          style: UI.typography.headlineMedium,
         ),
         Container(
           width: AppSizes.logoBoxSize,

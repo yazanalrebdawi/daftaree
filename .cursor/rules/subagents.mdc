@@ -1,0 +1,18 @@
+---
+description: Do not launch the qa-reviewer or searcher subagents unless the user asks or agrees
+alwaysApply: true
+---
+
+# Subagents
+
+Do not launch the `qa-reviewer` or `searcher` subagents unless the user asks for them, or you ask the user first and they agree.
+
+Search the codebase yourself. Run `flutter analyze` yourself before calling a change done. Do not run tests unless the user asks, or you ask first and they agree. Do not write or edit tests until the user asks you to.
+
+```text
+User: "add a phone validator"
+Do the search and `flutter analyze` in this session. Do not run, write, or edit tests.
+
+User: "use the qa reviewer"
+Then launch qa-reviewer.
+```

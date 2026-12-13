@@ -1,13 +1,27 @@
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
-import 'app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
+import 'package:daftare/core/widgets/app_input.dart';
 
 /// Material 3 themes for Daftare.
 ///
 /// Light uses the Figma palette. Dark is TEMPORARY: it derives its scheme from
 /// the brand primary until the design has dark-mode values.
 abstract final class AppTheme {
+  static InputDecoration searchFieldDecoration({
+    String? hintText,
+    Widget? suffixIcon,
+    String? errorText,
+  }) {
+    return appInputDecoration(
+      hint: hintText,
+      suffixIcon: suffixIcon,
+      errorText: errorText,
+    );
+  }
+
+  static Color searchFieldIconColor() => AppColors.muted;
+
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
@@ -41,26 +55,25 @@ abstract final class AppTheme {
 
   static ThemeData _build(ColorScheme scheme, {required Color background}) {
     final base = ThemeData(useMaterial3: true, colorScheme: scheme);
-    final textTheme = base.textTheme;
 
     return base.copyWith(
       scaffoldBackgroundColor: background,
-      textTheme: textTheme.copyWith(
-        displayLarge: AppTextStyles.heading(textTheme.displayLarge!),
-        displayMedium: AppTextStyles.heading(textTheme.displayMedium!),
-        displaySmall: AppTextStyles.heading(textTheme.displaySmall!),
-        headlineLarge: AppTextStyles.heading(textTheme.headlineLarge!),
-        headlineMedium: AppTextStyles.heading(textTheme.headlineMedium!),
-        headlineSmall: AppTextStyles.heading(textTheme.headlineSmall!),
-        titleLarge: AppTextStyles.heading(textTheme.titleLarge!),
-        titleMedium: AppTextStyles.heading(textTheme.titleMedium!),
-        titleSmall: AppTextStyles.heading(textTheme.titleSmall!),
-        bodyLarge: AppTextStyles.body(textTheme.bodyLarge!),
-        bodyMedium: AppTextStyles.body(textTheme.bodyMedium!),
-        bodySmall: AppTextStyles.body(textTheme.bodySmall!),
-        labelLarge: AppTextStyles.body(textTheme.labelLarge!),
-        labelMedium: AppTextStyles.body(textTheme.labelMedium!),
-        labelSmall: AppTextStyles.body(textTheme.labelSmall!),
+      textTheme: base.textTheme.copyWith(
+        displayLarge: UI.typography.displayLarge,
+        displayMedium: UI.typography.displayMedium,
+        displaySmall: UI.typography.displaySmall,
+        headlineLarge: UI.typography.headlineLarge,
+        headlineMedium: UI.typography.headlineMedium,
+        headlineSmall: UI.typography.headlineSmall,
+        titleLarge: UI.typography.titleLarge,
+        titleMedium: UI.typography.titleMedium,
+        titleSmall: UI.typography.titleSmall,
+        bodyLarge: UI.typography.bodyLarge,
+        bodyMedium: UI.typography.bodyMedium,
+        bodySmall: UI.typography.bodySmall,
+        labelLarge: UI.typography.labelLarge,
+        labelMedium: UI.typography.labelMedium,
+        labelSmall: UI.typography.labelSmall,
       ),
     );
   }

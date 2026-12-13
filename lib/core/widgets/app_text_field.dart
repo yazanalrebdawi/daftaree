@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:daftare/core/theme/app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_input.dart';
 
 /// Labeled text input in the Daftare style.
@@ -15,6 +15,8 @@ class AppTextField extends StatelessWidget {
     this.onSubmitted,
     this.obscureText = false,
     this.suffixIcon,
+    this.errorText,
+    this.validator,
   });
 
   final String label;
@@ -26,6 +28,8 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final bool obscureText;
   final Widget? suffixIcon;
+  final String? errorText;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -34,15 +38,20 @@ class AppTextField extends StatelessWidget {
       children: [
         AppFieldLabel(label),
         const SizedBox(height: 8),
-        TextField(
+        TextFormField(
           controller: controller,
           focusNode: focusNode,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
-          onSubmitted: onSubmitted,
+          onFieldSubmitted: onSubmitted,
           obscureText: obscureText,
-          style: AppTextStyles.body(const TextStyle(fontSize: 16)),
-          decoration: appInputDecoration(hint: hint, suffixIcon: suffixIcon),
+          validator: validator,
+          style: UI.typography.body(const TextStyle(fontSize: 16)),
+          decoration: appInputDecoration(
+            hint: hint,
+            suffixIcon: suffixIcon,
+            errorText: errorText,
+          ),
         ),
       ],
     );

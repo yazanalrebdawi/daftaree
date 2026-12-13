@@ -1,4 +1,4 @@
-# Testability and maintainability
+<!-- # Testability and maintainability
 
 ## Testability
 
@@ -9,4 +9,4 @@
 
 - Code must be easy to delete. A feature removed in six months should touch as few files as possible.
 - Prefer local, obvious logic over shared helpers that couple unrelated features. A duplicated line in two features is often safer than a shared utility that five features depend on.
-- Keep Dart files focused. Split a file that grows past about 300 lines or mixes concerns.
+- Keep Dart files focused. Split a file that grows past about 300 lines or mixes concerns. -->

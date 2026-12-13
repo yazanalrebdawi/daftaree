@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/home/domain/entities/movement.dart';
 import 'package:daftare/features/home/presentation/widgets/movement_card.dart';
 
@@ -11,20 +11,20 @@ class RecentMovementsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(AppStrings.homeRecentMovements, style: textTheme.titleMedium),
+            Text(AppStrings.homeRecentMovements,
+                style: UI.typography.titleMedium),
             // The full movement list is not built yet.
             GestureDetector(
               onTap: () {},
               child: Text(
                 AppStrings.homeShowAll,
-                style: textTheme.labelMedium?.copyWith(color: AppColors.muted),
+                style:
+                    UI.typography.labelMedium.copyWith(color: AppColors.muted),
               ),
             ),
           ],

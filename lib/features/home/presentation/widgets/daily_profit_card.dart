@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
-import 'package:daftare/core/theme/app_colors.dart';
-import 'package:daftare/core/theme/app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/home/domain/entities/daily_summary.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 
@@ -14,8 +13,6 @@ class DailyProfitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSizes.pageGutter),
@@ -27,19 +24,20 @@ class DailyProfitCard extends StatelessWidget {
         children: [
           Text(
             AppStrings.homeDailyProfit,
-            style: textTheme.labelLarge?.copyWith(color: AppColors.surface),
+            style: UI.typography.labelLarge.copyWith(color: AppColors.surface),
           ),
           const SizedBox(height: 8),
           Text(
             formatSignedUsd(summary.profitCents),
             textDirection: TextDirection.ltr,
-            style: AppTextStyles.amount(const TextStyle(fontSize: 36))
+            style: UI.typography
+                .amount(const TextStyle(fontSize: 36))
                 .copyWith(color: AppColors.surface),
           ),
           const SizedBox(height: 4),
           Text(
             AppStrings.homeDailyProfitNote,
-            style: textTheme.bodySmall?.copyWith(color: AppColors.surface),
+            style: UI.typography.bodySmall.copyWith(color: AppColors.surface),
           ),
           const SizedBox(height: 16),
           Row(
@@ -95,14 +93,15 @@ class _TotalTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: AppColors.muted,
-                ),
+            style: UI.typography.labelMedium.copyWith(
+              color: AppColors.muted,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             formatUsd(amountCents),
-            style: AppTextStyles.amount(const TextStyle(fontSize: 18))
+            style: UI.typography
+                .amount(const TextStyle(fontSize: 18))
                 .copyWith(color: color),
           ),
         ],

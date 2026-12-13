@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
-import 'package:daftare/core/theme/app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_text_field.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
@@ -29,8 +28,6 @@ class _ExchangeRateFormState extends State<ExchangeRateForm> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -44,7 +41,7 @@ class _ExchangeRateFormState extends State<ExchangeRateForm> {
             formatExchangeRate(widget.sypPerUsd),
             textAlign: TextAlign.center,
             textDirection: TextDirection.ltr,
-            style: AppTextStyles.amount(const TextStyle(fontSize: 16)),
+            style: UI.typography.amount(const TextStyle(fontSize: 16)),
           ),
         ),
         const SizedBox(height: 16),
@@ -56,7 +53,7 @@ class _ExchangeRateFormState extends State<ExchangeRateForm> {
         const SizedBox(height: 8),
         Text(
           AppStrings.exchangeRateNote,
-          style: textTheme.labelSmall?.copyWith(color: AppColors.muted),
+          style: UI.typography.labelSmall.copyWith(color: AppColors.muted),
         ),
         const SizedBox(height: 16),
         Container(
@@ -67,7 +64,7 @@ class _ExchangeRateFormState extends State<ExchangeRateForm> {
           ),
           child: Text(
             AppStrings.exchangeRateInfo,
-            style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+            style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
           ),
         ),
         const SizedBox(height: 16),

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
-import 'package:daftare/core/theme/app_colors.dart';
-import 'package:daftare/core/theme/app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
 
 class ReportTotalsRow extends StatelessWidget {
   const ReportTotalsRow({
@@ -17,8 +16,6 @@ class ReportTotalsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
       padding: const EdgeInsets.all(AppSizes.pageGutter),
       decoration: BoxDecoration(
@@ -33,13 +30,13 @@ class ReportTotalsRow extends StatelessWidget {
             label: AppStrings.incomeLabel,
             amount: formatUsd(incomeCents),
             color: AppColors.primary,
-            labelStyle: textTheme.labelMedium,
+            labelStyle: UI.typography.labelMedium,
           ),
           _Total(
             label: AppStrings.expenseLabel,
             amount: formatUsd(expenseCents),
             color: AppColors.accent,
-            labelStyle: textTheme.labelMedium,
+            labelStyle: UI.typography.labelMedium,
           ),
         ],
       ),
@@ -72,7 +69,8 @@ class _Total extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           amount,
-          style: AppTextStyles.amount(const TextStyle(fontSize: 16))
+          style: UI.typography
+              .amount(const TextStyle(fontSize: 16))
               .copyWith(color: color),
         ),
       ],

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/app_input.dart';
 import 'package:daftare/core/widgets/app_page_header.dart';
@@ -54,15 +54,15 @@ class _CustomersPageState extends State<CustomersPage> {
             children: [
               Text(
                 '${widget.customers.length} ${AppStrings.customersCountUnit}',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.muted,
-                    ),
+                style: UI.typography.labelMedium.copyWith(
+                  color: AppColors.muted,
+                ),
               ),
               Text(
                 AppStrings.customersFilterLabel,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: AppColors.muted,
-                    ),
+                style: UI.typography.labelMedium.copyWith(
+                  color: AppColors.muted,
+                ),
               ),
             ],
           ),
@@ -77,9 +77,9 @@ class _CustomersPageState extends State<CustomersPage> {
               child: Center(
                 child: Text(
                   AppStrings.noCustomersFound,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.muted,
-                      ),
+                  style: UI.typography.bodyMedium.copyWith(
+                    color: AppColors.muted,
+                  ),
                 ),
               ),
             ),

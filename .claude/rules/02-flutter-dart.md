@@ -20,3 +20,21 @@ final VoidCallback? onProfileTap, onNotificationsTap, onPerformanceTap;
   - Use cases: `DoSomethingUseCase` (verb plus entity).
   - Repository methods use concrete names such as `getProducts` or `addProduct`, never `fetchData`.
 - No magic values. Use an `enum`, a typed status object, or a named constant instead of `if (status == 1)`.
+- In a page's `State` class, put `dispose` at the bottom, after `build`. Keep fields and `initState` above `build`. Call `super.dispose()` last.
+
+```dart
+class _LoginPageState extends State<LoginPage> {
+  final _phoneController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.shrink();
+  }
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    super.dispose();
+  }
+}
+```

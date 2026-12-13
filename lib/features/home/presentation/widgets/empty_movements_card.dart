@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 
 /// Shown on the home screen when no movement has been recorded today.
 class EmptyMovementsCard extends StatelessWidget {
@@ -9,8 +9,6 @@ class EmptyMovementsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -23,19 +21,19 @@ class EmptyMovementsCard extends StatelessWidget {
         children: [
           Text(
             AppStrings.homeEmptyTitle,
-            style: textTheme.titleMedium,
+            style: UI.typography.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
           Text(
             AppStrings.homeEmptyBody,
-            style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+            style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
           Text(
             AppStrings.homeEmptyFooter,
-            style: textTheme.labelSmall?.copyWith(color: AppColors.muted),
+            style: UI.typography.labelSmall.copyWith(color: AppColors.muted),
             textAlign: TextAlign.center,
           ),
         ],

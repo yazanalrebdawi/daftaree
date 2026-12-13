@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/features/home/presentation/widgets/exchange_rate_form.dart';
 
@@ -18,19 +18,17 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(shopName, style: textTheme.headlineSmall),
+            Text(shopName, style: UI.typography.headlineSmall),
             const SizedBox(height: 4),
             Text(
               AppStrings.homeOnlineStatus,
-              style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+              style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
             ),
           ],
         ),
@@ -65,9 +63,9 @@ class _CurrencyPill extends StatelessWidget {
         children: [
           Text(
             AppStrings.usdCode,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.ink,
-                ),
+            style: UI.typography.labelLarge.copyWith(
+              color: AppColors.ink,
+            ),
           ),
           const SizedBox(width: 4),
           const Icon(

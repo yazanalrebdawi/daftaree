@@ -1,0 +1,23 @@
+---
+description: Do not run, write, or edit tests unless the user asks
+alwaysApply: true
+---
+
+# Tests
+
+Do not run tests unless the user asks for them, or you ask the user first and they agree.
+
+Do not write or edit tests until the user asks you to. Do not create a test file, and do not change an existing one, as part of another task.
+
+This includes `flutter test`, widget tests, golden tests, and any other test file or test command.
+
+```text
+User: "fix the phone field"
+Change the code and run `flutter analyze`. Do not run, write, or edit tests.
+
+User: "run the tests"
+Then run `flutter test`. Do not edit the tests.
+
+User: "update the navigation test"
+Then edit that test.
+```

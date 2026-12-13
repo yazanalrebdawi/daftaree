@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
-import 'package:daftare/core/theme/app_colors.dart';
-import 'package:daftare/core/theme/app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
 import 'package:daftare/core/widgets/app_text_field.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
@@ -47,7 +46,6 @@ class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final owedCents = widget.customer.balanceCents;
     final remainingCents = math.max(0, owedCents - _paidCents);
 
@@ -65,12 +63,14 @@ class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
             children: [
               Text(
                 AppStrings.paymentOutstandingNow,
-                style: textTheme.labelMedium?.copyWith(color: AppColors.accent),
+                style:
+                    UI.typography.labelMedium.copyWith(color: AppColors.accent),
               ),
               Text(
                 formatUsd(owedCents),
                 textDirection: TextDirection.ltr,
-                style: AppTextStyles.amount(const TextStyle(fontSize: 18))
+                style: UI.typography
+                    .amount(const TextStyle(fontSize: 18))
                     .copyWith(color: AppColors.accent),
               ),
             ],
@@ -96,7 +96,7 @@ class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
           '${AppStrings.paymentRemainingAfter} ${formatUsd(remainingCents)}',
           textDirection: TextDirection.ltr,
           textAlign: TextAlign.end,
-          style: textTheme.labelMedium?.copyWith(color: AppColors.accent),
+          style: UI.typography.labelMedium.copyWith(color: AppColors.accent),
         ),
         const SizedBox(height: 16),
         UIButton.primary(

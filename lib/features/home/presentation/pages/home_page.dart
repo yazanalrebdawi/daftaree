@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_assets.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/customers/data/datasources/sample_customer_data.dart';
 import 'package:daftare/features/customers/presentation/pages/customers_page.dart';
 import 'package:daftare/features/home/data/datasources/sample_movement_data.dart';

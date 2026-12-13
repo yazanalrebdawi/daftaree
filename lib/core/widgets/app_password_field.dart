@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_text_field.dart';
 
 /// Password input with a show/hide toggle.
@@ -12,6 +12,8 @@ class AppPasswordField extends StatefulWidget {
     this.focusNode,
     this.textInputAction,
     this.onSubmitted,
+    this.errorText,
+    this.validator,
   });
 
   final String label;
@@ -20,6 +22,8 @@ class AppPasswordField extends StatefulWidget {
   final FocusNode? focusNode;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final String? errorText;
+  final String? Function(String?)? validator;
 
   @override
   State<AppPasswordField> createState() => _AppPasswordFieldState();
@@ -39,6 +43,8 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       focusNode: widget.focusNode,
       textInputAction: widget.textInputAction,
       onSubmitted: widget.onSubmitted,
+      errorText: widget.errorText,
+      validator: widget.validator,
       obscureText: _isObscured,
       suffixIcon: IconButton(
         onPressed: _toggleObscured,

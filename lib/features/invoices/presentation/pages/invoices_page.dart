@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_page_header.dart';
 import 'package:daftare/features/invoices/domain/entities/invoice.dart';
 import 'package:daftare/features/invoices/presentation/widgets/invoice_card.dart';
@@ -14,7 +14,6 @@ class InvoicesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final paidCount = invoices
         .where((invoice) => invoice.status == InvoiceStatus.paid)
         .length;
@@ -28,7 +27,7 @@ class InvoicesPage extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             AppStrings.invoicesSubtitle,
-            style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+            style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
           ),
           const SizedBox(height: 24),
           Row(
@@ -43,14 +42,15 @@ class InvoicesPage extends StatelessWidget {
                 ),
                 child: Text(
                   '${AppStrings.paidInvoicesFilter} ($paidCount)',
-                  style: textTheme.labelMedium?.copyWith(
+                  style: UI.typography.labelMedium.copyWith(
                     color: AppColors.primary,
                   ),
                 ),
               ),
               Text(
                 AppStrings.latestInvoices,
-                style: textTheme.labelMedium?.copyWith(color: AppColors.muted),
+                style:
+                    UI.typography.labelMedium.copyWith(color: AppColors.muted),
               ),
             ],
           ),

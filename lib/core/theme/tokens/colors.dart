@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 /// Central color tokens for Daftare, taken from the Figma
-/// "Colors / semantic variables" section (see docs/design/figma_colors_typography.png).
+/// "Colors / semantic variables" section.
 ///
 /// Dark-mode values are not in the design yet. See AppTheme.dark.
-abstract final class AppColors {
+abstract final class UIColor {
   // Brand
   static const Color primary = Color(0xFF1F4B3F); // green
   static const Color accent = Color(0xFFA65D32); // copper
@@ -19,6 +19,23 @@ abstract final class AppColors {
   // Surfaces
   static const Color paper = Color(0xFFF7F3EC); // app background
   static const Color surface = Color(0xFFFFFFFF); // cards, inputs
-  static const Color transparent = Colors.transparent; 
+  static const Color transparent = Colors.transparent;
+}
 
+typedef AppColors = UIColor;
+
+/// Design system colors. Access via [UI.colors].
+class UIColors {
+  const UIColors();
+
+  Color get primary => UIColor.primary;
+  Color get accent => UIColor.accent;
+  Color get primaryTint => UIColor.primaryTint;
+  Color get accentTint => UIColor.accentTint;
+  Color get ink => UIColor.ink;
+  Color get muted => UIColor.muted;
+  Color get line => UIColor.line;
+  Color get paper => UIColor.paper;
+  Color get surface => UIColor.surface;
+  Color get transparent => UIColor.transparent;
 }

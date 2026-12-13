@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
-import 'package:daftare/core/theme/app_colors.dart';
-import 'package:daftare/core/theme/app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
 
 /// Bold label shown above an input.
 class AppFieldLabel extends StatelessWidget {
@@ -13,13 +12,18 @@ class AppFieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: AppTextStyles.heading(const TextStyle(fontSize: 14)),
+      style: UI.typography.heading(const TextStyle(fontSize: 14)),
     );
   }
 }
 
 /// Shared decoration for text fields and dropdowns.
-InputDecoration appInputDecoration({String? hint, Widget? suffixIcon}) {
+InputDecoration appInputDecoration({
+  String? hint,
+  Widget? prefixIcon,
+  Widget? suffixIcon,
+  String? errorText,
+}) {
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(AppSizes.radius),
     borderSide: const BorderSide(color: AppColors.line),
@@ -27,8 +31,12 @@ InputDecoration appInputDecoration({String? hint, Widget? suffixIcon}) {
 
   return InputDecoration(
     hintText: hint,
+    errorText: errorText,
+    errorMaxLines: 2,
+    prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
-    hintStyle: AppTextStyles.body(const TextStyle(fontSize: 14))
+    hintStyle: UI.typography
+        .body(const TextStyle(fontSize: 14))
         .copyWith(color: AppColors.muted),
     filled: true,
     fillColor: AppColors.surface,

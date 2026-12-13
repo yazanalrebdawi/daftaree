@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
-import 'package:daftare/core/theme/app_colors.dart';
-import 'package:daftare/core/theme/app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/invoices/domain/entities/invoice.dart';
 
 class InvoiceCard extends StatelessWidget {
@@ -13,7 +12,6 @@ class InvoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final paid = invoice.status == InvoiceStatus.paid;
 
     return Container(
@@ -29,10 +27,10 @@ class InvoiceCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(AppStrings.salesInvoice, style: textTheme.titleMedium),
+              Text(AppStrings.salesInvoice, style: UI.typography.titleMedium),
               Text(
                 paid ? AppStrings.invoicePaid : AppStrings.invoiceUnpaid,
-                style: textTheme.labelLarge?.copyWith(
+                style: UI.typography.labelLarge.copyWith(
                   color: paid ? AppColors.primary : AppColors.accent,
                 ),
               ),
@@ -41,23 +39,24 @@ class InvoiceCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             invoice.number,
-            style: AppTextStyles.amount(const TextStyle(fontSize: 13))
+            style: UI.typography
+                .amount(const TextStyle(fontSize: 13))
                 .copyWith(color: AppColors.muted),
           ),
           const Divider(height: 24, color: AppColors.line),
           Text(
             AppStrings.invoiceCustomerLabel,
-            style: textTheme.labelMedium?.copyWith(color: AppColors.muted),
+            style: UI.typography.labelMedium.copyWith(color: AppColors.muted),
           ),
           const SizedBox(height: 4),
-          Text(invoice.customerName, style: textTheme.titleSmall),
+          Text(invoice.customerName, style: UI.typography.titleSmall),
           const SizedBox(height: 16),
-          Text(invoice.itemDescription, style: textTheme.bodyMedium),
+          Text(invoice.itemDescription, style: UI.typography.bodyMedium),
           const SizedBox(height: 4),
           Text(
             '${invoice.quantity} ${AppStrings.invoiceQuantityTimesPrice} '
             '${formatUsd(invoice.unitPriceCents)}',
-            style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+            style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
           ),
           const Divider(height: 24, color: AppColors.line),
           Row(
@@ -65,11 +64,11 @@ class InvoiceCard extends StatelessWidget {
             children: [
               Text(
                 AppStrings.invoiceTotalLabel,
-                style: textTheme.titleSmall,
+                style: UI.typography.titleSmall,
               ),
               Text(
                 formatUsd(invoice.totalCents),
-                style: AppTextStyles.amount(const TextStyle(fontSize: 18)),
+                style: UI.typography.amount(const TextStyle(fontSize: 18)),
               ),
             ],
           ),

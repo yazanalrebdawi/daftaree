@@ -2,7 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/reports/domain/entities/report_bucket.dart';
 
 const double _barWidth = 10;
@@ -16,8 +16,6 @@ class IncomeExpenseChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
     return Container(
       padding: const EdgeInsets.all(AppSizes.pageGutter),
       decoration: BoxDecoration(
@@ -28,7 +26,7 @@ class IncomeExpenseChart extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(AppStrings.incomeAndExpenses, style: textTheme.titleMedium),
+          Text(AppStrings.incomeAndExpenses, style: UI.typography.titleMedium),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -70,7 +68,7 @@ class IncomeExpenseChart extends StatelessWidget {
                           meta: meta,
                           child: Text(
                             buckets[index].label,
-                            style: textTheme.labelSmall?.copyWith(
+                            style: UI.typography.labelSmall.copyWith(
                               color: AppColors.muted,
                             ),
                           ),
@@ -127,9 +125,9 @@ class _LegendItem extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.muted,
-              ),
+          style: UI.typography.labelSmall.copyWith(
+            color: AppColors.muted,
+          ),
         ),
       ],
     );

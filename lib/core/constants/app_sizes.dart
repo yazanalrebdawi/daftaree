@@ -1,13 +1,15 @@
-/// Shared sizes from the Figma auth screens. Use these instead of magic numbers.
+import 'package:daftare/core/theme/tokens/sizes.dart';
+
+/// Shared sizes from the Figma auth screens. Values live in [UISize].
 abstract final class AppSizes {
-  static const double pageGutter = 16;
-  static const double radius = 12;
-  static const double controlHeight = 52;
-  static const double fieldVerticalPadding = 14;
-  static const double buttonHorizontalPadding = 16;
-  static const double buttonVerticalPadding = 12;
-  static const double spinnerSize = 24;
-  static const double focusBorderWidth = 1.5;
-  static const double logoBoxSize = 48;
-  static const double logoIconSize = 28;
+  static const double pageGutter = UISize.pageGutter;
+  static const double radius = UISize.radius;
+  static const double controlHeight = UISize.controlHeight;
+  static const double fieldVerticalPadding = UISize.fieldVerticalPadding;
+  static const double buttonHorizontalPadding = UISize.buttonHorizontalPadding;
+  static const double buttonVerticalPadding = UISize.buttonVerticalPadding;
+  static const double spinnerSize = UISize.spinner;
+  static const double focusBorderWidth = UISize.focusBorderWidth;
+  static const double logoBoxSize = UISize.logoBox;
+  static const double logoIconSize = UISize.logoIcon;
 }

@@ -34,9 +34,9 @@ Out of scope: double-entry bookkeeping, taxes, official electronic invoicing, mu
 ## Working agreement
 
 - Read the rules in `.claude/rules/` before writing code. Each file covers one topic.
-- Use the `searcher` subagent (`.claude/agents/searcher.md`) for broad, read-only code lookups.
-- Use the `qa-reviewer` subagent (`.claude/agents/qa-reviewer.md`) to review a change before calling it done.
-- Run `flutter analyze` and `flutter test` before reporting a change as done.
+- Do not use the `searcher` or `qa-reviewer` subagents unless the user asks for them, or you ask the user first and they agree. Search the code yourself.
+- Run `flutter analyze` before reporting a change as done.
+- Do not run tests, including `flutter test`, unless the user asks for them, or you ask the user first and they agree. Do not write or edit tests until the user asks you to.
 - Do not commit or push unless asked.
 
 ## Rules

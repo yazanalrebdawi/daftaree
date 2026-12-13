@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/theme/app_colors.dart';
+import 'package:daftare/core/theme/ui.dart';
 
 /// Stands in for tabs whose screens are not built yet.
 class HomeTabPlaceholder extends StatelessWidget {
@@ -11,9 +11,9 @@ class HomeTabPlaceholder extends StatelessWidget {
     return Center(
       child: Text(
         AppStrings.comingSoon,
-        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: AppColors.muted,
-            ),
+        style: UI.typography.bodyLarge.copyWith(
+          color: AppColors.muted,
+        ),
       ),
     );
   }

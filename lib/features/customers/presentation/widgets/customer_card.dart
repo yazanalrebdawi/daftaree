@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
-import 'package:daftare/core/theme/app_colors.dart';
-import 'package:daftare/core/theme/app_text_styles.dart';
+import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/features/customers/domain/entities/customer.dart';
 import 'package:daftare/features/customers/helpers/last_movement_label.dart';
@@ -17,7 +16,6 @@ class CustomerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final owes = customer.owesMoney;
 
     return Container(
@@ -33,14 +31,14 @@ class CustomerCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(customer.name, style: textTheme.titleMedium),
+              Text(customer.name, style: UI.typography.titleMedium),
               const SizedBox(height: 4),
               Text(
                 owes
                     ? '${AppStrings.lastMovementPrefix} '
                         '${lastMovementLabel(customer.lastMovementAt, now)}'
                     : AppStrings.settledInFull,
-                style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
+                style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
               ),
             ],
           ),
@@ -49,7 +47,8 @@ class CustomerCard extends StatelessWidget {
             children: [
               Text(
                 formatUsd(customer.balanceCents),
-                style: AppTextStyles.amount(const TextStyle(fontSize: 18))
+                style: UI.typography
+                    .amount(const TextStyle(fontSize: 18))
                     .copyWith(color: owes ? AppColors.accent : AppColors.muted),
               ),
               const SizedBox(height: 4),
@@ -64,7 +63,7 @@ class CustomerCard extends StatelessWidget {
                     : null,
                 child: Text(
                   owes ? AppStrings.recordPayment : AppStrings.settledMark,
-                  style: textTheme.labelLarge?.copyWith(
+                  style: UI.typography.labelLarge.copyWith(
                     color: owes ? AppColors.primary : AppColors.muted,
                   ),
                 ),
