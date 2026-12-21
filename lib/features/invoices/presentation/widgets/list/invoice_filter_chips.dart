@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 
 enum InvoiceListFilter { all, paid, unpaid, voided }
 
@@ -14,7 +15,7 @@ class InvoiceFilterChips extends StatelessWidget {
   });
 
   final InvoiceListFilter filter;
-  final List<Invoice> invoices;
+  final List<InvoiceModel> invoices;
   final ValueChanged<InvoiceListFilter> onChanged;
 
   @override
@@ -31,19 +32,19 @@ class InvoiceFilterChips extends StatelessWidget {
         ),
         _InvoiceFilterChip(
           label: AppStrings.paidInvoicesFilter,
-          count: _count(InvoiceStatus.paid),
+          count: _count(invoiceStatusPaid),
           selected: filter == InvoiceListFilter.paid,
           onTap: () => onChanged(InvoiceListFilter.paid),
         ),
         _InvoiceFilterChip(
           label: AppStrings.invoiceUnpaid,
-          count: _count(InvoiceStatus.unpaid),
+          count: _unpaidCount(),
           selected: filter == InvoiceListFilter.unpaid,
           onTap: () => onChanged(InvoiceListFilter.unpaid),
         ),
         _InvoiceFilterChip(
           label: AppStrings.invoiceVoided,
-          count: _count(InvoiceStatus.voided),
+          count: _count(invoiceStatusCancelled),
           selected: filter == InvoiceListFilter.voided,
           onTap: () => onChanged(InvoiceListFilter.voided),
         ),
@@ -51,8 +52,18 @@ class InvoiceFilterChips extends StatelessWidget {
     );
   }
 
-  int _count(InvoiceStatus status) {
+  int _count(String status) {
     return invoices.where((invoice) => invoice.status == status).length;
+  }
+
+  int _unpaidCount() {
+    return invoices
+        .where(
+          (invoice) =>
+              invoice.status == invoiceStatusUnpaid ||
+              invoice.status == invoiceStatusPartial,
+        )
+        .length;
   }
 }
 

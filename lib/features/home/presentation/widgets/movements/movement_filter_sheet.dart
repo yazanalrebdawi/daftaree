@@ -5,7 +5,7 @@ import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
 import 'package:daftare/core/widgets/app_input.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 import 'package:daftare/features/home/helpers/movement_list_filter.dart';
 

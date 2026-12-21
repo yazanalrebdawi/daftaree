@@ -2,26 +2,38 @@ class ApiEndpoints {
   const ApiEndpoints._();
 
   // Auth
-  static const String authRequestCode = 'auth/request-code';
-  static const String authVerify = 'auth/verify';
-  static const String authLogout = 'auth/logout';
-  static const String authRefresh = 'auth/refresh';
+  static const String authRegister = 'auth/register';
+  static const String authLogin = 'auth/login';
   static const String authMe = 'auth/me';
-  static const String authOnboarding = 'auth/onboarding';
+  static const String authPassword = 'auth/password';
+  static const String authLogout = 'auth/logout';
 
-  // Roles
-  static const String roles = 'roles';
+  // Exchange rates
+  static const String exchangeRates = 'exchange-rates';
+  static const String exchangeRatesCurrent = 'exchange-rates/current';
+  static String exchangeRateById(int id) => 'exchange-rates/$id';
 
-  // Locations
-  static const String locationCities = 'locations/cities';
+  // Customers
+  static const String customers = 'customers';
+  static String customerById(int id) => 'customers/$id';
 
-  // Notifications
-  static const String notifications = 'notifications';
-  static const String notificationsReadAll = 'notifications/read-all';
-  static const String notificationsAll = 'notifications/all';
-  static String notificationById(String id) => 'notifications/$id';
+  // Transactions
+  static const String transactions = 'transactions';
+  static String transactionById(int id) => 'transactions/$id';
+  static String transactionInvoice(int id) => 'transactions/$id/invoice';
 
-  // Orders
-  static const String orders = 'orders';
-  static String ordersStream(String orderId) => 'orders/$orderId/stream';
+  // Parser
+  static const String parserParse = 'parser/parse';
+
+  // Categories
+  static const String categories = 'categories';
+
+  // Home & reports
+  static const String dashboard = 'dashboard';
+  static const String reportsSummary = 'reports/summary';
+
+  // Invoices
+  static const String invoices = 'invoices';
+  static String invoiceById(int id) => 'invoices/$id';
+  static String invoiceCancel(int id) => 'invoices/$id/cancel';
 }

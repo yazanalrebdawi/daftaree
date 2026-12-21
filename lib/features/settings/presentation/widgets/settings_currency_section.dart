@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/auth/domain/entities/base_currency.dart';
+import 'package:daftare/features/auth/helpers/base_currency.dart';
 import 'package:daftare/features/auth/presentation/widgets/register/currency_option.dart';
 import 'package:daftare/features/auth/presentation/widgets/register/dual_currency_switch_tile.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';

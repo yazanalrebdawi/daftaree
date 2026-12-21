@@ -4,7 +4,8 @@ import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
-import 'package:daftare/features/customers/domain/entities/customer.dart';
+import 'package:daftare/features/customers/data/models/customer_model.dart';
+import 'package:daftare/features/customers/helpers/customer_view.dart';
 import 'package:daftare/features/customers/helpers/last_movement_label.dart';
 import 'package:daftare/features/customers/presentation/widgets/forms/receive_payment_form.dart';
 
@@ -16,13 +17,13 @@ class CustomerCard extends StatelessWidget {
     super.key,
   });
 
-  final Customer customer;
+  final CustomerModel customer;
   final DateTime now;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final owes = customer.owesMoney;
+    final owes = customerOwes(customer);
 
     return GestureDetector(
       onTap: onTap,
@@ -44,7 +45,7 @@ class CustomerCard extends StatelessWidget {
                 Text(
                   owes
                       ? '${AppStrings.lastMovementPrefix} '
-                          '${lastMovementLabel(customer.lastMovementAt, now)}'
+                          '${lastMovementLabel(customerLastMovementAt(customer), now)}'
                       : AppStrings.settledInFull,
                   style:
                       UI.typography.bodySmall.copyWith(color: AppColors.muted),
@@ -55,7 +56,7 @@ class CustomerCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  formatUsd(customer.balanceCents),
+                  formatUsdAmount(customer.balanceUsd),
                   style: UI.typography
                       .amount(const TextStyle(fontSize: 18))
                       .copyWith(

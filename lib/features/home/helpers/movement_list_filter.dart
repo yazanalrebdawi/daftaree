@@ -1,4 +1,6 @@
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
+import 'package:daftare/features/home/helpers/transaction_view.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 
 /// View filter for the full movement list. Null fields mean "all".
 class MovementListFilter {
@@ -22,7 +24,7 @@ class MovementDayGroup {
   const MovementDayGroup({required this.day, required this.movements});
 
   final DateTime day;
-  final List<Movement> movements;
+  final List<TransactionModel> movements;
 
   int get netCents => movements.fold<int>(
         0,
@@ -30,13 +32,16 @@ class MovementDayGroup {
       );
 }
 
-int signedMovementCents(Movement movement) {
-  if (movement.type == MovementType.expense) return -movement.amountCents;
-  return movement.amountCents;
+int signedMovementCents(TransactionModel movement) {
+  final cents = transactionAmountCents(movement);
+  if (movementTypeFromCode(movement.type) == MovementType.expense) {
+    return -cents;
+  }
+  return cents;
 }
 
-List<Movement> applyMovementFilter(
-  List<Movement> movements,
+List<TransactionModel> applyMovementFilter(
+  List<TransactionModel> movements,
   MovementListFilter filter,
 ) {
   return [
@@ -45,18 +50,18 @@ List<Movement> applyMovementFilter(
   ];
 }
 
-List<String> movementCustomerNames(List<Movement> movements) {
+List<String> movementCustomerNames(List<TransactionModel> movements) {
   final names = <String>{
     for (final movement in movements)
-      if (movement.type != MovementType.expense &&
-          movement.counterparty.trim().isNotEmpty)
-        movement.counterparty,
+      if (movementTypeFromCode(movement.type) != MovementType.expense &&
+          transactionCounterparty(movement).trim().isNotEmpty)
+        transactionCounterparty(movement),
   };
   return names.toList()..sort();
 }
 
-List<MovementDayGroup> groupMovementsByDay(List<Movement> movements) {
-  final byDay = <DateTime, List<Movement>>{};
+List<MovementDayGroup> groupMovementsByDay(List<TransactionModel> movements) {
+  final byDay = <DateTime, List<TransactionModel>>{};
   final order = <DateTime>[];
   for (final movement in movements) {
     final day = DateTime(
@@ -78,9 +83,13 @@ List<MovementDayGroup> groupMovementsByDay(List<Movement> movements) {
   ];
 }
 
-bool _matches(Movement movement, MovementListFilter filter) {
-  if (filter.type != null && movement.type != filter.type) return false;
-  if (filter.customer != null && movement.counterparty != filter.customer) {
+bool _matches(TransactionModel movement, MovementListFilter filter) {
+  if (filter.type != null &&
+      movementTypeFromCode(movement.type) != filter.type) {
+    return false;
+  }
+  if (filter.customer != null &&
+      transactionCounterparty(movement) != filter.customer) {
     return false;
   }
   final day = DateTime(

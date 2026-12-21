@@ -5,7 +5,8 @@ import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_bloc.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_event.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_state.dart';
@@ -32,7 +33,7 @@ class InvoicesPage extends StatelessWidget {
 class _InvoicesContent extends StatefulWidget {
   const _InvoicesContent({required this.invoices});
 
-  final List<Invoice> invoices;
+  final List<InvoiceModel> invoices;
 
   @override
   State<_InvoicesContent> createState() => _InvoicesContentState();
@@ -88,20 +89,22 @@ class _InvoicesContentState extends State<_InvoicesContent> {
     );
   }
 
-  List<Invoice> _visible(List<Invoice> invoices) {
+  List<InvoiceModel> _visible(List<InvoiceModel> invoices) {
     return switch (_filter) {
       InvoiceListFilter.all => invoices,
       InvoiceListFilter.paid => [
           for (final invoice in invoices)
-            if (invoice.status == InvoiceStatus.paid) invoice,
+            if (invoice.status == invoiceStatusPaid) invoice,
         ],
       InvoiceListFilter.unpaid => [
           for (final invoice in invoices)
-            if (invoice.status == InvoiceStatus.unpaid) invoice,
+            if (invoice.status == invoiceStatusUnpaid ||
+                invoice.status == invoiceStatusPartial)
+              invoice,
         ],
       InvoiceListFilter.voided => [
           for (final invoice in invoices)
-            if (invoice.status == InvoiceStatus.voided) invoice,
+            if (invoice.status == invoiceStatusCancelled) invoice,
         ],
     };
   }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 import 'package:daftare/features/home/presentation/widgets/movements/movement_dismissible.dart';
 
@@ -12,15 +12,17 @@ class MovementDaySection extends StatelessWidget {
     required this.onMovementTap,
     required this.onEdit,
     required this.onDelete,
+    this.voicePathFor,
     super.key,
   });
 
   final DateTime day;
-  final List<Movement> movements;
+  final List<TransactionModel> movements;
   final int netCents;
-  final ValueChanged<Movement> onMovementTap;
-  final ValueChanged<Movement> onEdit;
-  final ValueChanged<Movement> onDelete;
+  final ValueChanged<TransactionModel> onMovementTap;
+  final ValueChanged<TransactionModel> onEdit;
+  final ValueChanged<TransactionModel> onDelete;
+  final String? Function(int id)? voicePathFor;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +48,7 @@ class MovementDaySection extends StatelessWidget {
         for (final movement in movements) ...[
           MovementDismissible(
             movement: movement,
+            voicePath: voicePathFor?.call(movement.id),
             onTap: () => onMovementTap(movement),
             onEdit: () => onEdit(movement),
             onDelete: () => onDelete(movement),

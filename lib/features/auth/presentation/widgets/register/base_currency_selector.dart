@@ -2,7 +2,7 @@ import 'package:daftare/features/auth/presentation/widgets/register/currency_opt
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/widgets/app_input.dart';
-import 'package:daftare/features/auth/domain/entities/base_currency.dart';
+import 'package:daftare/features/auth/helpers/base_currency.dart';
 
 /// Two pills for the shop's base currency, Syrian pound or US dollar.
 class BaseCurrencySelector extends StatefulWidget {

@@ -2,47 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
-
-/// Confirms cancellation. A blocked invoice explains why and offers payments.
+/// Confirms cancellation of an invoice.
 class InvoiceCancelSheet extends StatelessWidget {
   const InvoiceCancelSheet({
-    required this.invoice,
-    required this.onViewPayments,
     required this.onCancel,
     super.key,
   });
 
-  final Invoice invoice;
-  final VoidCallback onViewPayments;
   final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
-    if (invoice.cancelBlocked) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Notice(
-            message: '${AppStrings.invoiceCancelBlocked} '
-                '${invoice.customerName} '
-                '${AppStrings.invoiceCancelBlockedTail}',
-            background: AppColors.accentTint,
-            foreground: AppColors.accent,
-          ),
-          const SizedBox(height: 16),
-          UIButton.primary(
-            label: '${AppStrings.invoiceViewPayments} ${invoice.customerName}',
-            expanded: true,
-            onPressed: () => _closeThen(context, onViewPayments),
-          ),
-          const SizedBox(height: 8),
-          const _SheetTextButton(label: AppStrings.invoiceCancelClose),
-        ],
-      );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

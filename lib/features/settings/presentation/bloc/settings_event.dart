@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:daftare/features/auth/domain/entities/base_currency.dart';
+import 'package:daftare/features/auth/helpers/base_currency.dart';
 
 sealed class SettingsEvent extends Equatable {
   const SettingsEvent();

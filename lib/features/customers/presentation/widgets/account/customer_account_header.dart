@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/customers/domain/entities/customer.dart';
+import 'package:daftare/features/customers/data/models/customer_model.dart';
+import 'package:daftare/features/customers/helpers/customer_view.dart';
 
 class CustomerAccountHeader extends StatelessWidget {
   const CustomerAccountHeader({
@@ -10,13 +11,13 @@ class CustomerAccountHeader extends StatelessWidget {
     super.key,
   });
 
-  final Customer customer;
+  final CustomerModel customer;
   final VoidCallback onBack;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final phone = customer.phone.trim();
+    final phone = customerPhone(customer);
 
     return Row(
       children: [

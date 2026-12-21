@@ -3,8 +3,9 @@ import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
 import 'package:daftare/features/customers/data/datasources/sample_customer_data.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
-import 'package:daftare/features/home/helpers/home_formatters.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
+import 'package:daftare/features/home/helpers/transaction_from_entry.dart';
+import 'package:daftare/features/home/presentation/widgets/new_movement/manual_movement_sheet.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_note_field.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_preview.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/new_movement_choices.dart';
@@ -13,7 +14,7 @@ import 'package:daftare/features/home/presentation/widgets/new_movement/new_move
 void showNewMovementSheet(
   BuildContext context, {
   required int exchangeRateSyp,
-  required ValueChanged<Movement> onSaved,
+  required MovementSaved onSaved,
 }) {
   AppBottomSheet.show(
     context,
@@ -35,7 +36,7 @@ class NewMovementSheet extends StatefulWidget {
   });
 
   final int exchangeRateSyp;
-  final ValueChanged<Movement> onSaved;
+  final MovementSaved onSaved;
 
   @override
   State<NewMovementSheet> createState() => _NewMovementSheetState();
@@ -100,25 +101,20 @@ class _NewMovementSheetState extends State<NewMovementSheet> {
     final note = _noteController.text.trim();
     final rate = widget.exchangeRateSyp;
     widget.onSaved(
-      Movement(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
-        title: note,
-        counterparty: _counterparty(),
+      transactionFromEntry(
+        id: DateTime.now().microsecondsSinceEpoch,
         type: _type,
+        enteredHundredths: cents,
+        currency: _currency,
         paymentMethod:
             _type == MovementType.income ? _paymentMethod : PaymentMethod.cash,
-        amountCents: usdCentsFromEntry(
-          enteredHundredths: cents,
-          currency: _currency,
-          sypPerUsd: rate,
-        ),
-        originalAmountHundredths: cents,
-        currency: _currency,
-        exchangeRateSyp: rate,
-        category: _category(),
+        customerName: _counterparty(),
+        categoryLabel: _category(),
         occurredAt: _date,
-        voicePath: _voicePath,
+        description: note,
+        exchangeRateSyp: rate,
       ),
+      _voicePath,
     );
     Navigator.of(context).pop();
   }

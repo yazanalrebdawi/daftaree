@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_choice.dart';
 
 /// The three ways a movement can be recorded.

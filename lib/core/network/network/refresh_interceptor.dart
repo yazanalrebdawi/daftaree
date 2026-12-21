@@ -95,7 +95,8 @@ class RefreshInterceptor extends Interceptor {
 
   bool _skipsRefresh(RequestOptions options) {
     final path = options.path.toLowerCase();
-    return path.contains(ApiEndpoints.authRefresh) ||
+    return path.contains(ApiEndpoints.authLogin) ||
+        path.contains(ApiEndpoints.authRegister) ||
         path.contains(ApiEndpoints.authLogout);
   }
 

@@ -3,12 +3,12 @@ import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/reports/domain/entities/report_bucket.dart';
+import 'package:daftare/features/reports/data/models/expense_category_total_model.dart';
 
 class ExpenseCategorySection extends StatelessWidget {
   const ExpenseCategorySection({required this.categories, super.key});
 
-  final List<ExpenseCategoryTotal> categories;
+  final List<ExpenseCategoryTotalModel> categories;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +16,10 @@ class ExpenseCategorySection extends StatelessWidget {
 
     final maxCents = categories.fold<int>(
       0,
-      (max, category) => category.cents > max ? category.cents : max,
+      (max, category) {
+        final cents = usdCentsFromDecimal(category.amountUsd);
+        return cents > max ? cents : max;
+      },
     );
 
     return Container(
@@ -38,7 +41,9 @@ class ExpenseCategorySection extends StatelessWidget {
             if (i > 0) const SizedBox(height: 12),
             _CategoryBar(
               category: categories[i],
-              widthFactor: maxCents == 0 ? 0 : categories[i].cents / maxCents,
+              widthFactor: maxCents == 0
+                  ? 0
+                  : usdCentsFromDecimal(categories[i].amountUsd) / maxCents,
             ),
           ],
         ],
@@ -50,7 +55,7 @@ class ExpenseCategorySection extends StatelessWidget {
 class _CategoryBar extends StatelessWidget {
   const _CategoryBar({required this.category, required this.widthFactor});
 
-  final ExpenseCategoryTotal category;
+  final ExpenseCategoryTotalModel category;
   final double widthFactor;
 
   @override
@@ -63,7 +68,7 @@ class _CategoryBar extends StatelessWidget {
           children: [
             Text(category.label, style: UI.typography.bodyMedium),
             Text(
-              formatUsd(category.cents),
+              formatUsdAmount(category.amountUsd),
               textDirection: TextDirection.ltr,
               style: UI.typography
                   .amount(const TextStyle(fontSize: 13))

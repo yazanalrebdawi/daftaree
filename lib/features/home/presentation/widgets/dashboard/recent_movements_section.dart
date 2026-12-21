@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 import 'package:daftare/features/home/presentation/widgets/movements/movement_dismissible.dart';
 
 class RecentMovementsSection extends StatelessWidget {
@@ -11,13 +11,15 @@ class RecentMovementsSection extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onShowAll,
+    this.voicePathFor,
     super.key,
   });
 
-  final List<Movement> movements;
-  final ValueChanged<Movement> onMovementTap;
-  final ValueChanged<Movement> onEdit;
-  final ValueChanged<Movement> onDelete;
+  final List<TransactionModel> movements;
+  final ValueChanged<TransactionModel> onMovementTap;
+  final ValueChanged<TransactionModel> onEdit;
+  final ValueChanged<TransactionModel> onDelete;
+  final String? Function(int id)? voicePathFor;
   final VoidCallback onShowAll;
 
   @override
@@ -43,6 +45,7 @@ class RecentMovementsSection extends StatelessWidget {
         for (final movement in movements) ...[
           MovementDismissible(
             movement: movement,
+            voicePath: voicePathFor?.call(movement.id),
             onTap: () => onMovementTap(movement),
             onEdit: () => onEdit(movement),
             onDelete: () => onDelete(movement),

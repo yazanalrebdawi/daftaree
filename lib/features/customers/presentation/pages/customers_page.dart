@@ -7,7 +7,10 @@ import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/app_input.dart';
 import 'package:daftare/core/widgets/app_page_header.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/customers/domain/entities/customer.dart';
+import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/features/customers/data/models/customer_model.dart';
+import 'package:daftare/features/customers/helpers/customer_view.dart';
+import 'package:decimal/decimal.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_bloc.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_event.dart';
 import 'package:daftare/features/customers/presentation/pages/customer_account_page.dart';
@@ -20,7 +23,7 @@ import 'package:daftare/features/customers/presentation/widgets/list/customers_t
 class CustomersPage extends StatefulWidget {
   const CustomersPage({required this.customers, super.key});
 
-  final List<Customer> customers;
+  final List<CustomerModel> customers;
 
   @override
   State<CustomersPage> createState() => _CustomersPageState();
@@ -37,12 +40,16 @@ class _CustomersPageState extends State<CustomersPage> {
     final searched = widget.customers
         .where((customer) => customer.name.contains(query))
         .toList();
-    final owingCount = searched.where((customer) => customer.owesMoney).length;
+    final owingCount = searched.where(customerOwes).length;
     final visible = _filter == CustomerListFilter.owing
-        ? searched.where((customer) => customer.owesMoney).toList()
+        ? searched.where(customerOwes).toList()
         : searched;
-    final totalOwedCents = widget.customers
-        .fold<int>(0, (sum, customer) => sum + customer.balanceCents);
+    final totalOwedCents = usdCentsFromDecimal(
+      widget.customers.fold<Decimal>(
+        Decimal.zero,
+        (sum, customer) => sum + customer.balanceUsd,
+      ),
+    );
     final noCustomers = widget.customers.isEmpty;
 
     return SafeArea(

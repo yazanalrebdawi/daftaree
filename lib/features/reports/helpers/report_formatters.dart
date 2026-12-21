@@ -1,5 +1,5 @@
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/features/reports/domain/entities/report_bucket.dart';
+import 'package:daftare/features/reports/helpers/report_period.dart';
 
 /// Saturday that starts the week containing [date].
 DateTime startOfReportWeek(DateTime date) {

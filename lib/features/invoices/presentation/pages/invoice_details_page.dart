@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
-import 'package:daftare/features/customers/domain/entities/customer.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_bloc.dart';
-import 'package:daftare/features/customers/presentation/pages/customer_account_page.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_bloc.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_event.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_state.dart';
@@ -52,43 +50,24 @@ class InvoiceDetailsPage extends StatelessWidget {
     );
   }
 
-  Invoice? _invoice(List<Invoice> invoices) {
+  InvoiceModel? _invoice(List<InvoiceModel> invoices) {
     for (final invoice in invoices) {
       if (invoice.number == number) return invoice;
     }
     return null;
   }
 
-  void _confirmCancel(BuildContext context, Invoice invoice) {
+  void _confirmCancel(BuildContext context, InvoiceModel invoice) {
     AppBottomSheet.show(
       context,
       title: '${AppStrings.invoiceCancelAction} ${invoice.number}'
           '${AppStrings.invoiceCancelTitleSuffix}',
       subtitle: '',
       child: InvoiceCancelSheet(
-        invoice: invoice,
-        onViewPayments: () => _openCustomerPayments(
-          context,
-          invoice.customerName,
-        ),
         onCancel: () => context
             .read<InvoicesBloc>()
             .add(InvoiceCancelRequested(invoice.number)),
       ),
     );
-  }
-
-  void _openCustomerPayments(BuildContext context, String name) {
-    final customers = context.read<CustomersBloc>().state.customers;
-    final customer = _customerNamed(customers, name);
-    if (customer == null) return;
-    openCustomerAccount(context, customer);
-  }
-
-  Customer? _customerNamed(List<Customer> customers, String name) {
-    for (final customer in customers) {
-      if (customer.name == name) return customer;
-    }
-    return null;
   }
 }

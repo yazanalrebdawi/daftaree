@@ -5,8 +5,9 @@ import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/home/data/datasources/sample_movement_data.dart';
 import 'package:daftare/features/invoices/data/datasources/sample_invoice_data.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
 import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 import 'package:daftare/features/invoices/presentation/widgets/details/invoice_details_header.dart';
 import 'package:daftare/features/invoices/presentation/widgets/details/invoice_void_banner.dart';
 import 'package:daftare/features/invoices/presentation/widgets/details/invoice_void_stamp.dart';
@@ -20,13 +21,13 @@ class InvoiceDetailsBody extends StatelessWidget {
     super.key,
   });
 
-  final Invoice invoice;
+  final InvoiceModel invoice;
   final VoidCallback onBack;
   final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
-    final voidedAt = invoice.voidedAt;
+    final voidedAt = invoice.cancelledAt;
 
     return ListView(
       padding: const EdgeInsets.all(AppSizes.pageGutter),
@@ -36,7 +37,7 @@ class InvoiceDetailsBody extends StatelessWidget {
           onBack: onBack,
           onCancel: onCancel,
         ),
-        if (invoice.isVoided && voidedAt != null) ...[
+        if (invoiceIsCancelled(invoice) && voidedAt != null) ...[
           const SizedBox(height: 16),
           InvoiceVoidBanner(voidedAt: voidedAt),
         ],
@@ -52,7 +53,7 @@ class InvoiceDetailsBody extends StatelessWidget {
 class _InvoiceDocument extends StatelessWidget {
   const _InvoiceDocument({required this.invoice});
 
-  final Invoice invoice;
+  final InvoiceModel invoice;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +79,10 @@ class _InvoiceDocument extends StatelessWidget {
           const Divider(height: 24, color: AppColors.line),
           const _LineHeader(),
           const SizedBox(height: 8),
-          _LineRow(invoice: invoice),
+          for (final item in invoice.items) ...[
+            _LineRow(invoice: invoice, itemIndex: invoice.items.indexOf(item)),
+            const SizedBox(height: 8),
+          ],
           const Divider(height: 24, color: AppColors.line),
           _TotalRow(invoice: invoice),
           const Divider(height: 24, color: AppColors.line),
@@ -96,11 +100,11 @@ class _InvoiceDocument extends StatelessWidget {
           const SizedBox(height: 8),
           _FactRow(
             label: AppStrings.invoiceRemainingLabel,
-            value: invoice.isVoided
+            value: invoiceIsCancelled(invoice)
                 ? AppStrings.invoiceRemainingEmpty
-                : formatUsd(invoice.remainingCents),
+                : formatUsdAmount(invoiceRemainingUsd(invoice)),
             valueColor: _remainingColor(invoice),
-            valueIsAmount: !invoice.isVoided,
+            valueIsAmount: !invoiceIsCancelled(invoice),
           ),
         ],
       ),
@@ -111,7 +115,7 @@ class _InvoiceDocument extends StatelessWidget {
 class _PartyRow extends StatelessWidget {
   const _PartyRow({required this.invoice});
 
-  final Invoice invoice;
+  final InvoiceModel invoice;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +132,10 @@ class _PartyRow extends StatelessWidget {
                     UI.typography.labelMedium.copyWith(color: AppColors.muted),
               ),
               const SizedBox(height: 4),
-              Text(invoice.customerName, style: UI.typography.titleSmall),
+              Text(
+                invoiceCustomerName(invoice),
+                style: UI.typography.titleSmall,
+              ),
             ],
           ),
         ),
@@ -168,17 +175,19 @@ class _LineHeader extends StatelessWidget {
 }
 
 class _LineRow extends StatelessWidget {
-  const _LineRow({required this.invoice});
+  const _LineRow({required this.invoice, required this.itemIndex});
 
-  final Invoice invoice;
+  final InvoiceModel invoice;
+  final int itemIndex;
 
   @override
   Widget build(BuildContext context) {
+    final item = invoice.items[itemIndex];
     return _LineCells(
-      description: invoice.itemDescription,
-      quantity: '${invoice.quantity}',
-      unitPrice: formatUsd(invoice.unitPriceCents),
-      total: formatUsd(invoice.totalCents),
+      description: item.description,
+      quantity: item.quantity.toString(),
+      unitPrice: formatUsdAmount(item.unitPrice),
+      total: formatUsdAmount(item.lineTotal),
     );
   }
 }
@@ -241,7 +250,7 @@ class _LineCells extends StatelessWidget {
 class _TotalRow extends StatelessWidget {
   const _TotalRow({required this.invoice});
 
-  final Invoice invoice;
+  final InvoiceModel invoice;
 
   @override
   Widget build(BuildContext context) {
@@ -253,13 +262,13 @@ class _TotalRow extends StatelessWidget {
           children: [
             Text(AppStrings.invoiceSumLabel, style: UI.typography.titleSmall),
             Text(
-              formatUsd(invoice.totalCents),
+              formatUsdAmount(invoice.totalUsd ?? invoice.total),
               textDirection: TextDirection.ltr,
               style: UI.typography.amount(const TextStyle(fontSize: 22)),
             ),
           ],
         ),
-        if (invoice.isVoided) const InvoiceVoidStamp(),
+        if (invoiceIsCancelled(invoice)) const InvoiceVoidStamp(),
       ],
     );
   }
@@ -268,7 +277,7 @@ class _TotalRow extends StatelessWidget {
 class _StatusFact extends StatelessWidget {
   const _StatusFact({required this.status});
 
-  final InvoiceStatus status;
+  final String status;
 
   @override
   Widget build(BuildContext context) {
@@ -333,25 +342,27 @@ class _FactRow extends StatelessWidget {
   }
 }
 
-Color _remainingColor(Invoice invoice) {
-  if (invoice.isVoided) return AppColors.muted;
-  if (invoice.remainingCents > 0) return AppColors.accent;
+Color _remainingColor(InvoiceModel invoice) {
+  if (invoiceIsCancelled(invoice)) return AppColors.muted;
+  if (usdCentsFromDecimal(invoiceRemainingUsd(invoice)) > 0) {
+    return AppColors.accent;
+  }
   return AppColors.ink;
 }
 
-({Color background, Color foreground}) _statusColors(InvoiceStatus status) {
+({Color background, Color foreground}) _statusColors(String status) {
   return switch (status) {
-    InvoiceStatus.paid => (
+    invoiceStatusPaid => (
         background: AppColors.primaryTint,
         foreground: AppColors.primary,
       ),
-    InvoiceStatus.unpaid => (
-        background: AppColors.accentTint,
-        foreground: AppColors.accent,
-      ),
-    InvoiceStatus.voided => (
+    invoiceStatusCancelled => (
         background: AppColors.paper,
         foreground: AppColors.muted,
+      ),
+    _ => (
+        background: AppColors.accentTint,
+        foreground: AppColors.accent,
       ),
   };
 }

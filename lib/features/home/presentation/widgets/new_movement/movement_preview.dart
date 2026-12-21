@@ -5,7 +5,7 @@ import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
 import 'package:daftare/core/widgets/app_input.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_choice.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_type_selector.dart';

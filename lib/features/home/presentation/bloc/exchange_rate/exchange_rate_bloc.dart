@@ -1,6 +1,7 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/features/home/domain/entities/exchange_rate_record.dart';
+import 'package:daftare/features/home/data/models/exchange_rate_model.dart';
 import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_event.dart';
 import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_state.dart';
 
@@ -12,6 +13,8 @@ class ExchangeRateBloc extends Bloc<ExchangeRateEvent, ExchangeRateState> {
     on<ExchangeRateSaveRequested>(_onSaveRequested);
     on<ExchangeRateLastCorrectionRequested>(_onLastCorrectionRequested);
   }
+
+  var _nextId = 1;
 
   void _onEditStarted(
     ExchangeRateEditStarted event,
@@ -45,7 +48,7 @@ class ExchangeRateBloc extends Bloc<ExchangeRateEvent, ExchangeRateState> {
     emit(
       state.copyWith(
         history: [
-          ExchangeRateRecord(sypPerUsd: parsed, recordedAt: DateTime.now()),
+          _rate(parsed),
           ...state.history,
         ],
         draft: parsed.toString(),
@@ -62,21 +65,29 @@ class ExchangeRateBloc extends Bloc<ExchangeRateEvent, ExchangeRateState> {
     final parsed = _validatedRate(emit);
     if (parsed == null) return;
 
-    final corrected = ExchangeRateRecord(
-      sypPerUsd: parsed,
-      recordedAt: DateTime.now(),
-    );
     final rest = state.history.isEmpty
-        ? const <ExchangeRateRecord>[]
+        ? const <ExchangeRateModel>[]
         : state.history.skip(1);
     emit(
       state.copyWith(
-        history: [corrected, ...rest],
+        history: [_rate(parsed), ...rest],
         draft: parsed.toString(),
         clearError: true,
         saved: true,
       ),
     );
+  }
+
+  ExchangeRateModel _rate(int sypPerUsd) {
+    final now = DateTime.now();
+    final rate = ExchangeRateModel(
+      id: _nextId,
+      usdToSyp: Decimal.fromInt(sypPerUsd),
+      createdAt: now,
+      updatedAt: now,
+    );
+    _nextId += 1;
+    return rate;
   }
 
   int? _validatedRate(Emitter<ExchangeRateState> emit) {

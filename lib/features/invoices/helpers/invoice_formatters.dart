@@ -1,6 +1,6 @@
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 
 /// Parses a typed dollar amount into cents. Null when it is missing or not positive.
 int? centsFromUsd(String raw) {
@@ -17,13 +17,13 @@ String formatInvoiceDate(DateTime date) =>
 /// Day and month only, as on the voided banner: "18 تشرين الثاني".
 String formatInvoiceVoidedDate(DateTime date) => formatFilterDate(date);
 
-String invoicePaymentLabel(InvoicePaymentMethod method) => switch (method) {
-      InvoicePaymentMethod.cash => AppStrings.movementPayCash,
-      InvoicePaymentMethod.credit => AppStrings.movementPayCredit,
+String invoicePaymentLabel(String method) => switch (method) {
+      invoicePaymentCredit => AppStrings.movementPayCredit,
+      _ => AppStrings.movementPayCash,
     };
 
-String invoiceStatusLabel(InvoiceStatus status) => switch (status) {
-      InvoiceStatus.paid => AppStrings.invoiceStatusPaid,
-      InvoiceStatus.unpaid => AppStrings.invoiceUnpaid,
-      InvoiceStatus.voided => AppStrings.invoiceVoided,
+String invoiceStatusLabel(String status) => switch (status) {
+      invoiceStatusPaid => AppStrings.invoiceStatusPaid,
+      invoiceStatusCancelled => AppStrings.invoiceVoided,
+      _ => AppStrings.invoiceUnpaid,
     };

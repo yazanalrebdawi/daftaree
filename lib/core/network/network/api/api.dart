@@ -193,12 +193,17 @@ class ApiImpl extends API {
 
   @override
   Future<ApiResponse> delete(ApiRequest request) async {
+    final resolvedContentType = _resolveContentType(request.headers);
+    final dynamic payload =
+        _encodeBodyIfJson(request.body, resolvedContentType);
     final response = await dio.delete(
       request.url,
       queryParameters: request.params,
+      data: payload,
       options: Options(
         sendTimeout: DurationManager.apiTimeout,
         headers: request.headers,
+        contentType: resolvedContentType,
       ),
     );
     dev.log(response.toString(), name: 'ApiImpl.delete');

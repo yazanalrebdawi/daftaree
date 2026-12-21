@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
+import 'package:daftare/features/home/helpers/transaction_view.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 import 'package:daftare/features/home/presentation/pages/movement_details_page.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/voice_note_button.dart';
 
@@ -13,10 +15,12 @@ class MovementDetailsBody extends StatelessWidget {
     required this.onBack,
     required this.onEdit,
     required this.onDelete,
+    this.voicePath,
     super.key,
   });
 
-  final Movement movement;
+  final TransactionModel movement;
+  final String? voicePath;
   final VoidCallback onBack;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -24,9 +28,9 @@ class MovementDetailsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final amount = movementAmountView(movement);
-    final isMoneyIn = movement.type != MovementType.expense;
+    final isMoneyIn = transactionIsMoneyIn(movement);
     final amountColor = isMoneyIn ? AppColors.primary : AppColors.accent;
-    final sentence = movement.title.trim();
+    final sentence = transactionTitle(movement);
 
     return Column(
       children: [
@@ -45,9 +49,9 @@ class MovementDetailsBody extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.pageGutter),
             children: [
               _AmountCard(amount: amount, color: amountColor),
-              if (movement.exchangeRateSyp != null) ...[
+              if (transactionRateSyp(movement) != null) ...[
                 const SizedBox(height: 12),
-                _RateCard(rate: movement.exchangeRateSyp!),
+                _RateCard(rate: transactionRateSyp(movement)!),
               ],
               const SizedBox(height: 12),
               _FactsCard(movement: movement),
@@ -62,11 +66,11 @@ class MovementDetailsBody extends StatelessWidget {
                 const SizedBox(height: 8),
                 _SentenceCard(sentence: sentence),
               ],
-              if (movement.voicePath != null) ...[
+              if (voicePath != null) ...[
                 const SizedBox(height: 12),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: VoiceNoteButton(path: movement.voicePath!),
+                  child: VoiceNoteButton(path: voicePath!),
                 ),
               ],
             ],
@@ -171,12 +175,13 @@ class _RateCard extends StatelessWidget {
 class _FactsCard extends StatelessWidget {
   const _FactsCard({required this.movement});
 
-  final Movement movement;
+  final TransactionModel movement;
 
   @override
   Widget build(BuildContext context) {
-    final category = movement.category?.trim() ?? '';
-    final customer = movement.counterparty.trim();
+    final category =
+        movement.categoryLabel?.trim() ?? movement.category?.trim() ?? '';
+    final customer = movement.customer?.name.trim() ?? '';
 
     return Container(
       padding: const EdgeInsets.all(AppSizes.pageGutter),
@@ -189,7 +194,7 @@ class _FactsCard extends StatelessWidget {
         children: [
           _FactRow(
             label: AppStrings.movementTypeLabel,
-            value: movementTypeLabel(movement.type),
+            value: movementTypeLabel(movementTypeFromCode(movement.type)),
           ),
           if (category.isNotEmpty) ...[
             const SizedBox(height: 14),
@@ -201,7 +206,9 @@ class _FactsCard extends StatelessWidget {
           const SizedBox(height: 14),
           _FactRow(
             label: AppStrings.movementPaymentMethodLabel,
-            value: _paymentLabel(movement.paymentMethod),
+            value: _paymentLabel(
+              paymentMethodFromCode(movement.paymentMethod),
+            ),
           ),
           if (customer.isNotEmpty) ...[
             const SizedBox(height: 14),

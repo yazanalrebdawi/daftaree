@@ -56,11 +56,15 @@ class Mapper extends _Mapper {
     Map<String, dynamic> json,
     T Function(Map<String, dynamic> json) toModel,
   ) {
-    final List<T> items = ((json['items'] ?? []) as List)
-        .map((e) => toModel(e as Map<String, dynamic>))
+    final dynamic rawItems = json['data'] ?? json['items'] ?? [];
+    final List<T> items = (rawItems as List)
+        .map((e) => toModel(Map<String, dynamic>.from(e as Map)))
         .toList();
 
-    final metaData = PaginationMetaData.fromJson(json);
+    final dynamic rawMeta = json['meta'];
+    final metaData = PaginationMetaData.fromJson(
+      rawMeta is Map ? rawMeta : json,
+    );
 
     return PaginatedList<T>(
       items: items,

@@ -1,5 +1,6 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:daftare/features/customers/domain/entities/customer.dart';
+import 'package:daftare/features/customers/data/models/customer_model.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_event.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_state.dart';
 
@@ -19,12 +20,15 @@ class CustomersBloc extends Bloc<CustomersEvent, CustomersState> {
     final name = event.name.trim();
     if (name.isEmpty) return;
 
-    final customer = Customer(
-      id: '$_nextId',
+    final now = DateTime.now();
+    final phone = event.phone.trim();
+    final customer = CustomerModel(
+      id: _nextId,
       name: name,
-      phone: event.phone.trim(),
-      balanceCents: 0,
-      lastMovementAt: DateTime.now(),
+      phone: phone.isEmpty ? null : phone,
+      balanceUsd: Decimal.zero,
+      createdAt: now,
+      updatedAt: now,
     );
     _nextId += 1;
     emit(

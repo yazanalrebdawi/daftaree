@@ -6,15 +6,17 @@ import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/features/home/data/datasources/sample_movement_data.dart';
 import 'package:daftare/features/invoices/data/datasources/sample_invoice_data.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
 import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 
 /// Builds a one-page PDF for [invoice]. Needs a network fetch the first time
 /// the Cairo font is downloaded.
-Future<Uint8List> buildInvoicePdf(Invoice invoice) async {
+Future<Uint8List> buildInvoicePdf(InvoiceModel invoice) async {
   final regular = await PdfGoogleFonts.cairoRegular();
   final medium = await PdfGoogleFonts.cairoMedium();
   final theme = pw.ThemeData.withFont(base: regular, bold: medium);
+  final item = invoiceFirstItem(invoice);
 
   final document = pw.Document();
   document.addPage(
@@ -35,22 +37,25 @@ Future<Uint8List> buildInvoicePdf(Invoice invoice) async {
             pw.Text(sampleShopName),
             pw.Text(sampleShopPhone),
             pw.SizedBox(height: 16),
-            _fact(AppStrings.invoiceCustomerLabel, invoice.customerName),
+            _fact(AppStrings.invoiceCustomerLabel, invoiceCustomerName(invoice)),
             _fact(AppStrings.invoiceDateLabel, formatInvoiceDate(invoice.issuedAt)),
             pw.SizedBox(height: 12),
             pw.Divider(),
             pw.Text(
-              invoice.itemDescription,
+              item?.description ?? '',
               style: pw.TextStyle(font: medium, fontSize: 14),
             ),
             pw.SizedBox(height: 4),
             pw.Text(
-              '${invoice.quantity} ${AppStrings.invoiceQuantityTimesPrice} '
-              '${formatUsd(invoice.unitPriceCents)}',
+              '${item?.quantity ?? ''} ${AppStrings.invoiceQuantityTimesPrice} '
+              '${formatUsdAmount(item?.unitPrice ?? invoice.total)}',
             ),
             pw.SizedBox(height: 12),
             pw.Divider(),
-            _fact(AppStrings.invoiceSumLabel, formatUsd(invoice.totalCents)),
+            _fact(
+              AppStrings.invoiceSumLabel,
+              formatUsdAmount(invoice.totalUsd ?? invoice.total),
+            ),
             _fact(AppStrings.invoiceCurrencyLabel, AppStrings.invoiceCurrencyUsd),
             _fact(
               AppStrings.movementPaymentMethodLabel,
@@ -62,9 +67,9 @@ Future<Uint8List> buildInvoicePdf(Invoice invoice) async {
             ),
             _fact(
               AppStrings.invoiceRemainingLabel,
-              invoice.isVoided
+              invoiceIsCancelled(invoice)
                   ? AppStrings.invoiceRemainingEmpty
-                  : formatUsd(invoice.remainingCents),
+                  : formatUsdAmount(invoiceRemainingUsd(invoice)),
             ),
           ],
         );

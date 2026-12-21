@@ -4,8 +4,8 @@ import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_text_field.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
 import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 
 /// Values collected by the add-invoice sheet.
 class NewInvoiceInput {
@@ -21,7 +21,7 @@ class NewInvoiceInput {
   final String itemDescription;
   final int quantity;
   final int unitPriceCents;
-  final InvoicePaymentMethod paymentMethod;
+  final String paymentMethod;
 }
 
 /// Body of the add-invoice sheet.
@@ -43,7 +43,7 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
   final _quantityFocus = FocusNode();
   final _priceFocus = FocusNode();
 
-  var _paymentMethod = InvoicePaymentMethod.cash;
+  var _paymentMethod = invoicePaymentCash;
   String? _customerError;
   String? _descriptionError;
   String? _quantityError;
@@ -184,9 +184,9 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
                 Expanded(
                   child: _PayOption(
                     label: AppStrings.movementPayCash,
-                    selected: _paymentMethod == InvoicePaymentMethod.cash,
+                    selected: _paymentMethod == invoicePaymentCash,
                     onTap: () => setState(
-                      () => _paymentMethod = InvoicePaymentMethod.cash,
+                      () => _paymentMethod = invoicePaymentCash,
                     ),
                   ),
                 ),
@@ -194,9 +194,9 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
                 Expanded(
                   child: _PayOption(
                     label: AppStrings.movementPayCredit,
-                    selected: _paymentMethod == InvoicePaymentMethod.credit,
+                    selected: _paymentMethod == invoicePaymentCredit,
                     onTap: () => setState(
-                      () => _paymentMethod = InvoicePaymentMethod.credit,
+                      () => _paymentMethod = invoicePaymentCredit,
                     ),
                   ),
                 ),

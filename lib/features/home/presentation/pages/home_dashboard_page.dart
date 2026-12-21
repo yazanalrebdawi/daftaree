@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/home/domain/entities/daily_summary.dart';
+import 'package:daftare/features/home/helpers/daily_summary.dart';
 import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_bloc.dart';
 import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_state.dart';
 import 'package:daftare/features/home/presentation/bloc/movements/movements_bloc.dart';
@@ -38,7 +38,7 @@ class HomeDashboardPage extends StatelessWidget {
         return BlocBuilder<MovementsBloc, MovementsState>(
           builder: (context, state) {
             final movements = state.movements;
-            final summary = DailySummary.fromMovements(movements);
+            final summary = dailySummaryFromTransactions(movements);
 
             return SafeArea(
               bottom: false,
@@ -60,14 +60,23 @@ class HomeDashboardPage extends StatelessWidget {
                     RecentMovementsSection(
                       movements:
                           movements.take(homeRecentMovementsCount).toList(),
+                      voicePathFor: state.voicePathFor,
                       onMovementTap: (movement) =>
                           openMovementDetails(context, movement),
                       onEdit: (movement) => showManualMovementSheet(
                         context,
-                        draft: ManualMovementDraft.fromMovement(movement),
-                        onSaved: (updated) => context
+                        draft: ManualMovementDraft.fromMovement(
+                          movement,
+                          voicePath: state.voicePathFor(movement.id),
+                        ),
+                        onSaved: (updated, voicePath) => context
                             .read<MovementsBloc>()
-                            .add(MovementSaveRequested(updated)),
+                            .add(
+                              MovementSaveRequested(
+                                updated,
+                                voicePath: voicePath,
+                              ),
+                            ),
                       ),
                       onDelete: (movement) => context
                           .read<MovementsBloc>()
@@ -98,9 +107,14 @@ class HomeDashboardPage extends StatelessWidget {
                               : () => showNewMovementSheet(
                                     context,
                                     exchangeRateSyp: rate,
-                                    onSaved: (movement) => context
+                                    onSaved: (movement, voicePath) => context
                                         .read<MovementsBloc>()
-                                        .add(MovementSaveRequested(movement)),
+                                        .add(
+                                          MovementSaveRequested(
+                                            movement,
+                                            voicePath: voicePath,
+                                          ),
+                                        ),
                                   ),
                         );
                       },

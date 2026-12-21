@@ -7,9 +7,9 @@ import 'package:daftare/core/router/path_routes.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/auth/domain/entities/base_currency.dart';
+import 'package:daftare/features/auth/helpers/base_currency.dart';
+import 'package:daftare/features/auth/data/models/user_model.dart';
 import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_bloc.dart';
-import 'package:daftare/features/settings/domain/entities/shop_profile.dart';
 import 'package:daftare/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:daftare/features/settings/presentation/bloc/settings_event.dart';
 import 'package:daftare/features/settings/presentation/bloc/settings_state.dart';
@@ -53,13 +53,13 @@ class _SettingsPageState extends State<SettingsPage> {
   late bool _dualCurrencyEnabled;
   final _formKey = GlobalKey<FormState>();
 
-  ShopProfile get _saved => context.read<SettingsBloc>().state.profile;
+  UserModel get _saved => context.read<SettingsBloc>().state.profile;
 
   bool get _isDirty {
     final saved = _saved;
     return _shopNameController.text.trim() != saved.shopName ||
-        _ownerNameController.text.trim() != saved.ownerName ||
-        _currency != saved.currency ||
+        _ownerNameController.text.trim() != (saved.name ?? '') ||
+        _currency != baseCurrencyFromCode(saved.defaultCurrency) ||
         _dualCurrencyEnabled != saved.dualCurrencyEnabled;
   }
 
@@ -71,10 +71,10 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     final profile = context.read<SettingsBloc>().state.profile;
     _shopNameController = TextEditingController(text: profile.shopName);
-    _ownerNameController = TextEditingController(text: profile.ownerName);
+    _ownerNameController = TextEditingController(text: profile.name ?? '');
     _shopNameFocus = FocusNode();
     _ownerNameFocus = FocusNode();
-    _currency = profile.currency;
+    _currency = baseCurrencyFromCode(profile.defaultCurrency);
     _dualCurrencyEnabled = profile.dualCurrencyEnabled;
   }
 

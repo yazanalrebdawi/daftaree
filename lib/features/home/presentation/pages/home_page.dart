@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:decimal/decimal.dart';
 import 'package:daftare/core/constants/app_assets.dart';
+import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/features/customers/helpers/customer_view.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_bloc.dart';
@@ -57,11 +60,13 @@ class _HomePageState extends State<HomePage> {
         body: MovementUndoListener(
           child: BlocBuilder<CustomersBloc, CustomersState>(
             builder: (context, customersState) {
-              final owingCustomers = customersState.customers
-                  .where((customer) => customer.owesMoney);
-              final totalDebtsCents = owingCustomers.fold<int>(
-                0,
-                (sum, customer) => sum + customer.balanceCents,
+              final owingCustomers =
+                  customersState.customers.where(customerOwes);
+              final totalDebtsCents = usdCentsFromDecimal(
+                owingCustomers.fold<Decimal>(
+                  Decimal.zero,
+                  (sum, customer) => sum + customer.balanceUsd,
+                ),
               );
               return IndexedStack(
                 index: _selectedIndex,

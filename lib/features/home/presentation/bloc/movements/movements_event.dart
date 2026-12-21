@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 
 sealed class MovementsEvent extends Equatable {
   const MovementsEvent();
@@ -7,19 +7,20 @@ sealed class MovementsEvent extends Equatable {
 
 /// The user saved a new movement or an edited one.
 final class MovementSaveRequested extends MovementsEvent {
-  const MovementSaveRequested(this.movement);
+  const MovementSaveRequested(this.movement, {this.voicePath});
 
-  final Movement movement;
+  final TransactionModel movement;
+  final String? voicePath;
 
   @override
-  List<Object?> get props => [movement];
+  List<Object?> get props => [movement, voicePath];
 }
 
 /// The user deleted a movement. It can be restored until the countdown ends.
 final class MovementDeleteRequested extends MovementsEvent {
   const MovementDeleteRequested(this.id);
 
-  final String id;
+  final int id;
 
   @override
   List<Object?> get props => [id];

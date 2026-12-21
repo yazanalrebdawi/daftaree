@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
 import 'package:daftare/features/invoices/helpers/invoice_share.dart';
 
 class InvoiceShareButtons extends StatefulWidget {
   const InvoiceShareButtons({required this.invoice, super.key});
 
-  final Invoice invoice;
+  final InvoiceModel invoice;
 
   @override
   State<InvoiceShareButtons> createState() => _InvoiceShareButtonsState();

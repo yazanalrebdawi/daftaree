@@ -3,23 +3,27 @@ import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
+import 'package:daftare/features/home/helpers/transaction_view.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/voice_note_button.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 
 class MovementCard extends StatelessWidget {
   const MovementCard({
     required this.movement,
+    this.voicePath,
     this.onTap,
     super.key,
   });
 
-  final Movement movement;
+  final TransactionModel movement;
+  final String? voicePath;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final isMoneyIn = movement.type != MovementType.expense;
+    final isMoneyIn = transactionIsMoneyIn(movement);
     final sign = isMoneyIn ? '+' : AppStrings.minusSign;
 
     return GestureDetector(
@@ -39,22 +43,22 @@ class MovementCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    movementTypeLabel(movement.type),
+                    movementTypeLabel(movementTypeFromCode(movement.type)),
                     style: UI.typography.titleMedium.copyWith(
                       color: isMoneyIn ? AppColors.primary : AppColors.accent,
                     ),
                   ),
-                  if (movement.title.trim().isNotEmpty) ...[
+                  if (transactionTitle(movement).isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Text(
-                      movement.title,
+                      transactionTitle(movement),
                       style: UI.typography.bodyMedium,
                     ),
                   ],
                   const SizedBox(height: 4),
                   Text(
                     '${formatMovementTime(movement.occurredAt)} · '
-                    '${paymentMethodLabel(movement.paymentMethod)}',
+                    '${paymentMethodLabel(paymentMethodFromCode(movement.paymentMethod))}',
                     style: UI.typography.bodySmall
                         .copyWith(color: AppColors.muted),
                   ),
@@ -67,16 +71,16 @@ class MovementCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (movement.voicePath != null) ...[
+            if (voicePath != null) ...[
               const SizedBox(width: 12),
               VoiceNoteButton(
-                path: movement.voicePath!,
+                path: voicePath!,
                 recordIcon: true,
               ),
             ],
             const SizedBox(width: 12),
             Text(
-              '$sign ${formatUsd(movement.amountCents)}',
+              '$sign ${formatUsdAmount(movement.amountUsd)}',
               textDirection: TextDirection.ltr,
               style:
                   UI.typography.amount(const TextStyle(fontSize: 18)).copyWith(
@@ -90,10 +94,11 @@ class MovementCard extends StatelessWidget {
   }
 }
 
-String _detailLine(Movement movement) {
-  if (movement.type == MovementType.expense) {
-    final category = movement.category?.trim() ?? '';
+String _detailLine(TransactionModel movement) {
+  if (movementTypeFromCode(movement.type) == MovementType.expense) {
+    final category =
+        movement.categoryLabel?.trim() ?? movement.category?.trim() ?? '';
     if (category.isNotEmpty) return category;
   }
-  return movement.counterparty.trim();
+  return transactionCounterparty(movement);
 }

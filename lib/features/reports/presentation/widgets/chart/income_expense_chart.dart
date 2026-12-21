@@ -3,16 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/reports/domain/entities/report_bucket.dart';
+import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/features/reports/data/models/report_chart_point_model.dart';
 
 const double _barWidth = 10;
-const double _centsPerUnit = 100;
 const double _chartHeight = 180;
 
 class IncomeExpenseChart extends StatelessWidget {
   const IncomeExpenseChart({required this.buckets, super.key});
 
-  final List<ReportBucket> buckets;
+  final List<ReportChartPointModel> buckets;
 
   @override
   Widget build(BuildContext context) {
@@ -93,13 +93,15 @@ class IncomeExpenseChart extends StatelessWidget {
                         x: i,
                         barRods: [
                           BarChartRodData(
-                            toY: buckets[i].incomeCents / _centsPerUnit,
+                            toY: usdCentsFromDecimal(buckets[i].incomeUsd) /
+                                100,
                             color: AppColors.primary,
                             width: _barWidth,
                             borderRadius: BorderRadius.circular(2),
                           ),
                           BarChartRodData(
-                            toY: buckets[i].expenseCents / _centsPerUnit,
+                            toY: usdCentsFromDecimal(buckets[i].expenseUsd) /
+                                100,
                             color: AppColors.accent,
                             width: _barWidth,
                             borderRadius: BorderRadius.circular(2),

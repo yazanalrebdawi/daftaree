@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/reports/domain/entities/report_bucket.dart';
+import 'package:daftare/features/reports/helpers/report_period.dart';
 
 class ReportPeriodToggle extends StatelessWidget {
   const ReportPeriodToggle({

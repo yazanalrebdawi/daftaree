@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 
 class InvoiceDetailsHeader extends StatelessWidget {
   const InvoiceDetailsHeader({
@@ -11,7 +12,7 @@ class InvoiceDetailsHeader extends StatelessWidget {
     super.key,
   });
 
-  final Invoice invoice;
+  final InvoiceModel invoice;
   final VoidCallback onBack;
   final VoidCallback onCancel;
 
@@ -25,7 +26,7 @@ class InvoiceDetailsHeader extends StatelessWidget {
             style: UI.typography.headlineSmall,
           ),
         ),
-        if (!invoice.isVoided) ...[
+        if (!invoiceIsCancelled(invoice)) ...[
           _HeaderIconButton(
             icon: Icons.cancel_outlined,
             onTap: onCancel,

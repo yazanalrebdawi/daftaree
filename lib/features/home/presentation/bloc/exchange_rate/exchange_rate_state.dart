@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:daftare/features/home/domain/entities/exchange_rate_record.dart';
+import 'package:daftare/features/home/data/models/exchange_rate_model.dart';
 
 /// The shop's current rate, past rates, and the value typed in the sheet.
 class ExchangeRateState extends Equatable {
@@ -11,10 +11,12 @@ class ExchangeRateState extends Equatable {
   });
 
   /// Newest first. Past rates stay as they were when saved.
-  final List<ExchangeRateRecord> history;
+  final List<ExchangeRateModel> history;
 
   /// Syrian pounds for one US dollar, after a successful save.
-  int? get sypPerUsd => history.isEmpty ? null : history.first.sypPerUsd;
+  int? get sypPerUsd => history.isEmpty
+      ? null
+      : history.first.usdToSyp.round().toBigInt().toInt();
 
   bool get hasSavedRate => history.isNotEmpty;
 
@@ -27,7 +29,7 @@ class ExchangeRateState extends Equatable {
   final bool saved;
 
   ExchangeRateState copyWith({
-    List<ExchangeRateRecord>? history,
+    List<ExchangeRateModel>? history,
     String? draft,
     String? errorMessage,
     bool clearError = false,

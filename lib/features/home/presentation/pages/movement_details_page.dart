@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 import 'package:daftare/features/home/presentation/bloc/movements/movements_bloc.dart';
 import 'package:daftare/features/home/presentation/bloc/movements/movements_event.dart';
 import 'package:daftare/features/home/presentation/bloc/movements/movements_state.dart';
 import 'package:daftare/features/home/presentation/widgets/movements/movement_details_body.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/manual_movement_sheet.dart';
 
-void openMovementDetails(BuildContext context, Movement movement) {
+void openMovementDetails(BuildContext context, TransactionModel movement) {
   final bloc = context.read<MovementsBloc>();
   Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -24,7 +24,7 @@ void openMovementDetails(BuildContext context, Movement movement) {
 class MovementDetailsPage extends StatelessWidget {
   const MovementDetailsPage({required this.movementId, super.key});
 
-  final String movementId;
+  final int movementId;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +36,17 @@ class MovementDetailsPage extends StatelessWidget {
             if (movement == null) return const SizedBox.shrink();
             return MovementDetailsBody(
               movement: movement,
+              voicePath: state.voicePathFor(movement.id),
               onBack: () => Navigator.of(context).pop(),
               onEdit: () => showManualMovementSheet(
                 context,
-                draft: ManualMovementDraft.fromMovement(movement),
-                onSaved: (updated) => context
+                draft: ManualMovementDraft.fromMovement(
+                  movement,
+                  voicePath: state.voicePathFor(movement.id),
+                ),
+                onSaved: (updated, voicePath) => context
                     .read<MovementsBloc>()
-                    .add(MovementSaveRequested(updated)),
+                    .add(MovementSaveRequested(updated, voicePath: voicePath)),
               ),
               onDelete: () {
                 context
@@ -57,7 +61,7 @@ class MovementDetailsPage extends StatelessWidget {
     );
   }
 
-  Movement? _movement(List<Movement> movements) {
+  TransactionModel? _movement(List<TransactionModel> movements) {
     for (final movement in movements) {
       if (movement.id == movementId) return movement;
     }

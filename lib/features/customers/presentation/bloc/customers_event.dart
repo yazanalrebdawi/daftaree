@@ -19,7 +19,7 @@ final class CustomerAddRequested extends CustomersEvent {
 final class CustomerDeleteRequested extends CustomersEvent {
   const CustomerDeleteRequested(this.id);
 
-  final String id;
+  final int id;
 
   @override
   List<Object?> get props => [id];

@@ -6,8 +6,11 @@ import 'package:daftare/core/widgets/app_dropdown.dart';
 import 'package:daftare/core/widgets/app_input.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
 import 'package:daftare/features/customers/data/datasources/sample_customer_data.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
+import 'package:daftare/features/home/helpers/transaction_from_entry.dart';
+import 'package:daftare/features/home/helpers/transaction_view.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/edit_voice_note.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_choice.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_preview.dart';
@@ -31,29 +34,34 @@ class ManualMovementDraft {
     this.exchangeRateSyp,
   });
 
-  factory ManualMovementDraft.fromMovement(Movement movement) {
-    final isExpense = movement.type == MovementType.expense;
+  factory ManualMovementDraft.fromMovement(
+    TransactionModel movement, {
+    String? voicePath,
+  }) {
+    final type = movementTypeFromCode(movement.type);
+    final isExpense = type == MovementType.expense;
+    final category = movement.categoryLabel ?? movement.category;
     return ManualMovementDraft(
       id: movement.id,
-      voicePath: movement.voicePath,
-      type: movement.type,
-      amountText: _amountText(movement.enteredHundredths),
-      currency: movement.currency,
-      paymentMethod: movement.paymentMethod,
+      voicePath: voicePath,
+      type: type,
+      amountText: _amountText(transactionEnteredHundredths(movement)),
+      currency: movementCurrencyFromCode(movement.currency),
+      paymentMethod: paymentMethodFromCode(movement.paymentMethod),
       customerName: isExpense
           ? sampleCustomers(DateTime.now()).first.name
-          : movement.counterparty,
-      incomeCategory: incomeCategoryFromLabel(movement.category),
+          : transactionCounterparty(movement),
+      incomeCategory: incomeCategoryFromLabel(category),
       expenseCategory: expenseCategoryFromLabel(
-        movement.category ?? movement.counterparty,
+        category ?? transactionCounterparty(movement),
       ),
-      exchangeRateSyp: movement.exchangeRateSyp,
+      exchangeRateSyp: transactionRateSyp(movement),
       date: movement.occurredAt,
-      description: movement.title,
+      description: transactionTitle(movement),
     );
   }
 
-  final String? id;
+  final int? id;
   final String? voicePath;
   final int? exchangeRateSyp;
   final MovementType type;
@@ -67,11 +75,17 @@ class ManualMovementDraft {
   final String description;
 }
 
+/// Called when the manual form saves a movement and its session voice path.
+typedef MovementSaved = void Function(
+  TransactionModel movement,
+  String? voicePath,
+);
+
 /// Opens the manual details form. [onSaved] receives the edited movement.
 void showManualMovementSheet(
   BuildContext context, {
   required ManualMovementDraft draft,
-  required ValueChanged<Movement> onSaved,
+  required MovementSaved onSaved,
 }) {
   AppBottomSheet.show(
     context,
@@ -89,7 +103,7 @@ class ManualMovementSheet extends StatefulWidget {
   });
 
   final ManualMovementDraft draft;
-  final ValueChanged<Movement> onSaved;
+  final MovementSaved onSaved;
 
   @override
   State<ManualMovementSheet> createState() => _ManualMovementSheetState();
@@ -166,25 +180,19 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
 
     final description = _descriptionController.text.trim();
     widget.onSaved(
-      Movement(
-        id: widget.draft.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-        title: description,
-        counterparty: _counterparty(),
+      transactionFromEntry(
+        id: widget.draft.id ?? DateTime.now().microsecondsSinceEpoch,
         type: _type,
-        paymentMethod:
-            _type == MovementType.expense ? PaymentMethod.cash : _paymentMethod,
-        amountCents: usdCentsFromEntry(
-          enteredHundredths: cents,
-          currency: _currency,
-          sypPerUsd: widget.draft.exchangeRateSyp,
-        ),
-        originalAmountHundredths: cents,
+        enteredHundredths: cents,
         currency: _currency,
-        exchangeRateSyp: widget.draft.exchangeRateSyp,
-        category: _category(),
+        paymentMethod: _paymentMethod,
+        customerName: _counterparty(),
+        categoryLabel: _category(),
         occurredAt: _date,
-        voicePath: _voicePath,
+        description: description,
+        exchangeRateSyp: widget.draft.exchangeRateSyp,
       ),
+      _voicePath,
     );
     Navigator.of(context).pop();
   }

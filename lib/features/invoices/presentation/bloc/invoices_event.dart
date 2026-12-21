@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
 
 sealed class InvoicesEvent extends Equatable {
   const InvoicesEvent();
@@ -19,7 +18,7 @@ final class InvoiceAddRequested extends InvoicesEvent {
   final String itemDescription;
   final int quantity;
   final int unitPriceCents;
-  final InvoicePaymentMethod paymentMethod;
+  final String paymentMethod;
 
   @override
   List<Object?> get props => [

@@ -1,10 +1,11 @@
-import 'package:daftare/features/auth/domain/entities/base_currency.dart';
-import 'package:daftare/features/settings/domain/entities/shop_profile.dart';
+import 'package:daftare/features/auth/data/models/user_model.dart';
 
-const ShopProfile sampleShopProfile = ShopProfile(
+final UserModel sampleShopProfile = UserModel(
+  id: 1,
+  name: '',
   shopName: 'دكان أبو أحمد',
-  ownerName: '',
   phone: '0912 345 678',
-  currency: BaseCurrency.syp,
+  defaultCurrency: 'SYP',
   dualCurrencyEnabled: true,
+  createdAt: DateTime.utc(2026, 11, 1),
 );

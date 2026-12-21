@@ -3,12 +3,13 @@ import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 
 class InvoiceCard extends StatelessWidget {
   const InvoiceCard({required this.invoice, super.key});
 
-  final Invoice invoice;
+  final InvoiceModel invoice;
 
   @override
   Widget build(BuildContext context) {
@@ -47,13 +48,17 @@ class InvoiceCard extends StatelessWidget {
             style: UI.typography.labelMedium.copyWith(color: AppColors.muted),
           ),
           const SizedBox(height: 4),
-          Text(invoice.customerName, style: UI.typography.titleSmall),
+          Text(invoiceCustomerName(invoice), style: UI.typography.titleSmall),
           const SizedBox(height: 16),
-          Text(invoice.itemDescription, style: UI.typography.bodyMedium),
+          Text(
+            invoiceFirstItem(invoice)?.description ?? '',
+            style: UI.typography.bodyMedium,
+          ),
           const SizedBox(height: 4),
           Text(
-            '${invoice.quantity} ${AppStrings.invoiceQuantityTimesPrice} '
-            '${formatUsd(invoice.unitPriceCents)}',
+            '${invoiceFirstItem(invoice)?.quantity ?? ''} '
+            '${AppStrings.invoiceQuantityTimesPrice} '
+            '${formatUsdAmount(invoiceFirstItem(invoice)?.unitPrice ?? invoice.total)}',
             style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
           ),
           const Divider(height: 24, color: AppColors.line),
@@ -65,7 +70,7 @@ class InvoiceCard extends StatelessWidget {
                 style: UI.typography.titleSmall,
               ),
               Text(
-                formatUsd(invoice.totalCents),
+                formatUsdAmount(invoice.totalUsd ?? invoice.total),
                 style: UI.typography.amount(const TextStyle(fontSize: 18)),
               ),
             ],
@@ -76,19 +81,19 @@ class InvoiceCard extends StatelessWidget {
   }
 }
 
-({String label, Color color}) _statusStyle(InvoiceStatus status) {
+({String label, Color color}) _statusStyle(String status) {
   return switch (status) {
-    InvoiceStatus.paid => (
+    invoiceStatusPaid => (
         label: AppStrings.invoicePaid,
         color: AppColors.primary,
       ),
-    InvoiceStatus.unpaid => (
-        label: AppStrings.invoiceUnpaid,
-        color: AppColors.accent,
-      ),
-    InvoiceStatus.voided => (
+    invoiceStatusCancelled => (
         label: AppStrings.invoiceVoided,
         color: AppColors.muted,
+      ),
+    _ => (
+        label: AppStrings.invoiceUnpaid,
+        color: AppColors.accent,
       ),
   };
 }

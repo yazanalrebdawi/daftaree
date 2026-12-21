@@ -4,7 +4,8 @@ import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/customers/domain/entities/customer.dart';
+import 'package:daftare/features/customers/data/models/customer_model.dart';
+import 'package:daftare/features/customers/helpers/customer_view.dart';
 
 /// Confirms deletion. A customer who still owes money cannot be deleted.
 class CustomerDeleteSheet extends StatelessWidget {
@@ -15,13 +16,13 @@ class CustomerDeleteSheet extends StatelessWidget {
     super.key,
   });
 
-  final Customer customer;
+  final CustomerModel customer;
   final VoidCallback onRecordPayment;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    if (customer.owesMoney) {
+    if (customerOwes(customer)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -62,11 +63,11 @@ void _closeThen(BuildContext context, VoidCallback action) {
 class _BlockedNotice extends StatelessWidget {
   const _BlockedNotice({required this.customer});
 
-  final Customer customer;
+  final CustomerModel customer;
 
   @override
   Widget build(BuildContext context) {
-    final amount = formatUsd(customer.balanceCents).replaceFirst(r'$', '');
+    final amount = formatUsdAmount(customer.balanceUsd).replaceFirst(r'$', '');
     final message = '${AppStrings.customerDeleteBlocked} $amount '
         '${AppStrings.customerDeleteDollar}. '
         '${AppStrings.customerDeleteBlockedAction}';

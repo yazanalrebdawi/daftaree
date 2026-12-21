@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
 import 'package:daftare/features/home/presentation/widgets/dashboard/movement_card.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 
 /// Swipe toward the end to edit, and toward the start to delete.
 class MovementDismissible extends StatelessWidget {
@@ -12,10 +12,12 @@ class MovementDismissible extends StatelessWidget {
     required this.onTap,
     required this.onEdit,
     required this.onDelete,
+    this.voicePath,
     super.key,
   });
 
-  final Movement movement;
+  final TransactionModel movement;
+  final String? voicePath;
   final VoidCallback onTap;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -51,7 +53,11 @@ class MovementDismissible extends StatelessWidget {
           label: AppStrings.movementDelete,
           iconFirst: false,
         ),
-        child: MovementCard(movement: movement, onTap: onTap),
+        child: MovementCard(
+          movement: movement,
+          voicePath: voicePath,
+          onTap: onTap,
+        ),
       ),
     );
   }

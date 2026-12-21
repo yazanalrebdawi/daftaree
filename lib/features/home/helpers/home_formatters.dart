@@ -1,6 +1,9 @@
+import 'package:decimal/decimal.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
+import 'package:daftare/features/home/helpers/transaction_view.dart';
+import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 
 /// Formats a US-cent amount that may be negative, such as "+ $120.00" or "− $25.00".
 String formatSignedUsd(int cents) {
@@ -8,6 +11,10 @@ String formatSignedUsd(int cents) {
   final sign = cents > 0 ? '+' : AppStrings.minusSign;
   return '$sign ${formatUsd(cents.abs())}';
 }
+
+/// Formats the rate as "1 USD = 14,500 SYP".
+String formatExchangeRateAmount(Decimal sypPerUsd) =>
+    formatExchangeRate(sypPerUsd.round().toBigInt().toInt());
 
 /// Formats the rate as "1 USD = 14,500 SYP".
 String formatExchangeRate(int sypPerUsd) {
@@ -116,22 +123,23 @@ class MovementAmountView {
   final String? equivalent;
 }
 
-MovementAmountView movementAmountView(Movement movement) {
-  final sign =
-      movement.type == MovementType.expense ? AppStrings.minusSign : '+';
-  final entered = movement.enteredHundredths;
-  if (movement.currency == MovementCurrency.syp) {
+MovementAmountView movementAmountView(TransactionModel movement) {
+  final type = movementTypeFromCode(movement.type);
+  final sign = type == MovementType.expense ? AppStrings.minusSign : '+';
+  final entered = transactionEnteredHundredths(movement);
+  if (movementCurrencyFromCode(movement.currency) == MovementCurrency.syp) {
     return MovementAmountView(
       signedAmount: '$sign ${formatSypGrouped(entered)}',
       unit: AppStrings.sypShort,
-      equivalent: '= ${formatUsd(movement.amountCents)}',
+      equivalent: '= ${formatUsdAmount(movement.amountUsd)}',
     );
   }
-  final rate = movement.exchangeRateSyp;
+  final rate = transactionRateSyp(movement);
   return MovementAmountView(
     signedAmount: '$sign ${formatUsd(entered)}',
-    equivalent:
-        rate == null ? null : '= ${formatSypGrouped(entered * rate)} ${AppStrings.sypShort}',
+    equivalent: rate == null
+        ? null
+        : '= ${formatSypGrouped(entered * rate)} ${AppStrings.sypShort}',
   );
 }
 

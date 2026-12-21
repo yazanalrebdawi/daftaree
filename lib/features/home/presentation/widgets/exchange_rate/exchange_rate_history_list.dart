@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/domain/entities/exchange_rate_record.dart';
+import 'package:daftare/features/home/data/models/exchange_rate_model.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 
 class ExchangeRateHistoryList extends StatelessWidget {
@@ -12,7 +12,7 @@ class ExchangeRateHistoryList extends StatelessWidget {
     super.key,
   });
 
-  final List<ExchangeRateRecord> history;
+  final List<ExchangeRateModel> history;
   final DateTime now;
 
   @override
@@ -57,7 +57,7 @@ class ExchangeRateHistoryTile extends StatelessWidget {
     super.key,
   });
 
-  final ExchangeRateRecord record;
+  final ExchangeRateModel record;
   final bool isCurrent;
   final DateTime now;
 
@@ -73,7 +73,7 @@ class ExchangeRateHistoryTile extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  formatExchangeRate(record.sypPerUsd),
+                  formatExchangeRateAmount(record.usdToSyp),
                   textDirection: TextDirection.ltr,
                   style: UI.typography.amount(const TextStyle(fontSize: 14)),
                 ),
@@ -84,7 +84,7 @@ class ExchangeRateHistoryTile extends StatelessWidget {
               ],
             ),
           ),
-          _WhenLabel(at: record.recordedAt, now: now),
+          _WhenLabel(at: record.createdAt, now: now),
         ],
       ),
     );

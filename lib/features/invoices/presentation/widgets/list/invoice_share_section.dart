@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
 import 'package:daftare/features/invoices/presentation/widgets/share/invoice_share_buttons.dart';
 
 class InvoiceShareSection extends StatelessWidget {
   const InvoiceShareSection({required this.invoice, super.key});
 
-  final Invoice invoice;
+  final InvoiceModel invoice;
 
   @override
   Widget build(BuildContext context) {

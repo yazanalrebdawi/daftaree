@@ -1,58 +1,91 @@
+import 'package:decimal/decimal.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/features/reports/domain/entities/report_bucket.dart';
+import 'package:daftare/features/reports/data/models/expense_category_total_model.dart';
+import 'package:daftare/features/reports/data/models/report_chart_point_model.dart';
+import 'package:daftare/features/reports/helpers/report_period.dart';
+
+ReportChartPointModel _point(String label, String income, String expense) {
+  final incomeUsd = Decimal.parse(income);
+  final expenseUsd = Decimal.parse(expense);
+  return ReportChartPointModel(
+    label: label,
+    from: '',
+    to: '',
+    incomeUsd: incomeUsd,
+    expenseUsd: expenseUsd,
+    netProfitUsd: incomeUsd - expenseUsd,
+  );
+}
 
 /// Placeholder report buckets until the API data source is added.
 /// Monthly totals: income $2,400.00, expenses $950.00.
-List<ReportBucket> sampleReportBuckets(ReportPeriod period) => switch (period) {
+List<ReportChartPointModel> sampleReportBuckets(ReportPeriod period) =>
+    switch (period) {
       ReportPeriod.monthly => _monthly,
       ReportPeriod.weekly => _weekly,
     };
 
-const List<ReportBucket> _monthly = [
-  ReportBucket(label: 'أسبوع 1', incomeCents: 45000, expenseCents: 20000),
-  ReportBucket(label: 'أسبوع 2', incomeCents: 65000, expenseCents: 25000),
-  ReportBucket(label: 'أسبوع 3', incomeCents: 50000, expenseCents: 15000),
-  ReportBucket(label: 'أسبوع 4', incomeCents: 80000, expenseCents: 35000),
+final List<ReportChartPointModel> _monthly = [
+  _point('أسبوع 1', '450.00', '200.00'),
+  _point('أسبوع 2', '650.00', '250.00'),
+  _point('أسبوع 3', '500.00', '150.00'),
+  _point('أسبوع 4', '800.00', '350.00'),
 ];
 
-const List<ReportBucket> _weekly = [
-  ReportBucket(label: 'سبت', incomeCents: 12000, expenseCents: 2000),
-  ReportBucket(label: 'أحد', incomeCents: 4500, expenseCents: 0),
-  ReportBucket(label: 'إثنين', incomeCents: 8000, expenseCents: 1500),
-  ReportBucket(label: 'ثلاثاء', incomeCents: 0, expenseCents: 800),
-  ReportBucket(label: 'أربعاء', incomeCents: 6500, expenseCents: 0),
-  ReportBucket(label: 'خميس', incomeCents: 11000, expenseCents: 1200),
-  ReportBucket(label: 'جمعة', incomeCents: 3000, expenseCents: 500),
+final List<ReportChartPointModel> _weekly = [
+  _point('سبت', '120.00', '20.00'),
+  _point('أحد', '45.00', '0.00'),
+  _point('إثنين', '80.00', '15.00'),
+  _point('ثلاثاء', '0.00', '8.00'),
+  _point('أربعاء', '65.00', '0.00'),
+  _point('خميس', '110.00', '12.00'),
+  _point('جمعة', '30.00', '5.00'),
 ];
 
 /// Category bars under the chart. Amounts sum to that period's expenses.
-List<ExpenseCategoryTotal> sampleExpenseCategories(ReportPeriod period) =>
+List<ExpenseCategoryTotalModel> sampleExpenseCategories(ReportPeriod period) =>
     switch (period) {
       ReportPeriod.monthly => _monthlyCategories,
       ReportPeriod.weekly => _weeklyCategories,
     };
 
-const List<ExpenseCategoryTotal> _monthlyCategories = [
-  ExpenseCategoryTotal(label: AppStrings.expenseCategoryGoods, cents: 70000),
-  ExpenseCategoryTotal(label: AppStrings.expenseCategoryRent, cents: 15000),
-  ExpenseCategoryTotal(
-    label: AppStrings.expenseCategoryOperations,
-    cents: 6000,
+final List<ExpenseCategoryTotalModel> _monthlyCategories = [
+  ExpenseCategoryTotalModel(
+    category: 'goods',
+    label: AppStrings.expenseCategoryGoods,
+    amountUsd: Decimal.parse('700.00'),
   ),
-  ExpenseCategoryTotal(
+  ExpenseCategoryTotalModel(
+    category: 'rent',
+    label: AppStrings.expenseCategoryRent,
+    amountUsd: Decimal.parse('150.00'),
+  ),
+  ExpenseCategoryTotalModel(
+    category: 'operations',
+    label: AppStrings.expenseCategoryOperations,
+    amountUsd: Decimal.parse('60.00'),
+  ),
+  ExpenseCategoryTotalModel(
+    category: 'transport',
     label: AppStrings.expenseCategoryTransport,
-    cents: 4000,
+    amountUsd: Decimal.parse('40.00'),
   ),
 ];
 
-const List<ExpenseCategoryTotal> _weeklyCategories = [
-  ExpenseCategoryTotal(label: AppStrings.expenseCategoryGoods, cents: 18000),
-  ExpenseCategoryTotal(
-    label: AppStrings.expenseCategoryOperations,
-    cents: 4800,
+final List<ExpenseCategoryTotalModel> _weeklyCategories = [
+  ExpenseCategoryTotalModel(
+    category: 'goods',
+    label: AppStrings.expenseCategoryGoods,
+    amountUsd: Decimal.parse('180.00'),
   ),
-  ExpenseCategoryTotal(
+  ExpenseCategoryTotalModel(
+    category: 'operations',
+    label: AppStrings.expenseCategoryOperations,
+    amountUsd: Decimal.parse('48.00'),
+  ),
+  ExpenseCategoryTotalModel(
+    category: 'transport',
     label: AppStrings.expenseCategoryTransport,
-    cents: 4000,
+    amountUsd: Decimal.parse('40.00'),
   ),
 ];

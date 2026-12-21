@@ -1,5 +1,10 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/features/invoices/data/models/invoice_customer_model.dart';
+import 'package:daftare/features/invoices/data/models/invoice_item_model.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_event.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_state.dart';
 
@@ -21,21 +26,40 @@ class InvoicesBloc extends Bloc<InvoicesEvent, InvoicesState> {
     if (name.isEmpty || description.isEmpty) return;
     if (event.quantity <= 0 || event.unitPriceCents <= 0) return;
 
-    final cash = event.paymentMethod == InvoicePaymentMethod.cash;
+    final cash = event.paymentMethod == invoicePaymentCash;
     final totalCents = event.quantity * event.unitPriceCents;
+    final unitPrice =
+        (Decimal.fromInt(event.unitPriceCents) / Decimal.fromInt(100))
+            .toDecimal();
+    final total =
+        (Decimal.fromInt(totalCents) / Decimal.fromInt(100)).toDecimal();
+    final now = DateTime.now();
     final number = 'INV-${_nextNumber.toString().padLeft(3, '0')}';
     _nextNumber += 1;
 
-    final invoice = Invoice(
+    final invoice = InvoiceModel(
+      id: _nextNumber - 1,
       number: number,
-      customerName: name,
-      itemDescription: description,
-      quantity: event.quantity,
-      unitPriceCents: event.unitPriceCents,
-      status: cash ? InvoiceStatus.paid : InvoiceStatus.unpaid,
-      issuedAt: DateTime.now(),
+      status: cash ? invoiceStatusPaid : invoiceStatusUnpaid,
+      statusLabel:
+          cash ? AppStrings.invoiceStatusPaid : AppStrings.invoiceUnpaid,
+      customer: InvoiceCustomerModel(name: name),
+      currency: 'USD',
       paymentMethod: event.paymentMethod,
-      paidCents: cash ? totalCents : 0,
+      total: total,
+      totalUsd: total,
+      remainingUsd: cash ? Decimal.zero : total,
+      items: [
+        InvoiceItemModel(
+          id: 1,
+          description: description,
+          quantity: Decimal.fromInt(event.quantity),
+          unitPrice: unitPrice,
+          lineTotal: total,
+        ),
+      ],
+      issuedAt: now,
+      createdAt: now,
     );
     emit(InvoicesState(invoices: [invoice, ...state.invoices]));
   }
@@ -44,14 +68,18 @@ class InvoicesBloc extends Bloc<InvoicesEvent, InvoicesState> {
     InvoiceCancelRequested event,
     Emitter<InvoicesState> emit,
   ) {
+    final now = DateTime.now();
     emit(
       InvoicesState(
         invoices: [
           for (final invoice in state.invoices)
-            if (invoice.number == event.number &&
-                !invoice.cancelBlocked &&
-                !invoice.isVoided)
-              invoice.voidedCopy(DateTime.now())
+            if (invoice.number == event.number && !invoiceIsCancelled(invoice))
+              invoice.copyWith(
+                status: invoiceStatusCancelled,
+                statusLabel: AppStrings.invoiceVoided,
+                cancelledAt: now,
+                remainingUsd: Decimal.zero,
+              )
             else
               invoice,
         ],

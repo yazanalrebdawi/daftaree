@@ -3,7 +3,11 @@ import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/widgets/app_page_header.dart';
 import 'package:daftare/features/reports/data/datasources/sample_report_data.dart';
-import 'package:daftare/features/reports/domain/entities/report_bucket.dart';
+import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/features/reports/data/models/expense_category_total_model.dart';
+import 'package:daftare/features/reports/data/models/report_chart_point_model.dart';
+import 'package:daftare/features/reports/helpers/report_period.dart';
+import 'package:decimal/decimal.dart';
 import 'package:daftare/features/reports/helpers/report_formatters.dart';
 import 'package:daftare/features/reports/presentation/widgets/chart/income_expense_chart.dart';
 import 'package:daftare/features/reports/presentation/widgets/period/report_date_stepper.dart';
@@ -35,11 +39,23 @@ class _ReportsPageState extends State<ReportsPage> {
   Widget build(BuildContext context) {
     final isMonthly = _period == ReportPeriod.monthly;
     final current = isCurrentReportPeriod(_period, _anchor, DateTime.now());
-    final buckets = current ? sampleReportBuckets(_period) : const <ReportBucket>[];
-    final categories =
-        current ? sampleExpenseCategories(_period) : const <ExpenseCategoryTotal>[];
-    final incomeCents = buckets.incomeCents;
-    final expenseCents = buckets.expenseCents;
+    final buckets =
+        current ? sampleReportBuckets(_period) : const <ReportChartPointModel>[];
+    final categories = current
+        ? sampleExpenseCategories(_period)
+        : const <ExpenseCategoryTotalModel>[];
+    final incomeCents = usdCentsFromDecimal(
+      buckets.fold<Decimal>(
+        Decimal.zero,
+        (sum, bucket) => sum + bucket.incomeUsd,
+      ),
+    );
+    final expenseCents = usdCentsFromDecimal(
+      buckets.fold<Decimal>(
+        Decimal.zero,
+        (sum, bucket) => sum + bucket.expenseUsd,
+      ),
+    );
     final rangeLabel = reportRangeLabel(_period, _anchor);
 
     return SafeArea(

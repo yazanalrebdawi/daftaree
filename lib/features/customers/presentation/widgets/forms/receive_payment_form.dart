@@ -8,16 +8,16 @@ import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
 import 'package:daftare/core/widgets/app_text_field.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/customers/domain/entities/customer.dart';
-import 'package:daftare/features/home/domain/entities/movement.dart';
+import 'package:daftare/features/customers/data/models/customer_model.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
 
 /// Body of the receive payment sheet. Shows what remains after the amount typed.
 /// Saving is wired when the payment is stored.
 class ReceivePaymentForm extends StatefulWidget {
   const ReceivePaymentForm({required this.customer, super.key});
 
-  final Customer customer;
+  final CustomerModel customer;
 
   @override
   State<ReceivePaymentForm> createState() => _ReceivePaymentFormState();
@@ -46,7 +46,7 @@ class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
 
   @override
   Widget build(BuildContext context) {
-    final owedCents = widget.customer.balanceCents;
+    final owedCents = usdCentsFromDecimal(widget.customer.balanceUsd);
     final remainingCents = math.max(0, owedCents - _paidCents);
 
     return Column(

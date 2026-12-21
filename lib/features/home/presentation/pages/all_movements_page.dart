@@ -58,12 +58,21 @@ class _AllMovementsPageState extends State<AllMovementsPage> {
                       netCents: group.netCents,
                       onMovementTap: (movement) =>
                           openMovementDetails(context, movement),
+                      voicePathFor: state.voicePathFor,
                       onEdit: (movement) => showManualMovementSheet(
                         context,
-                        draft: ManualMovementDraft.fromMovement(movement),
-                        onSaved: (updated) => context
+                        draft: ManualMovementDraft.fromMovement(
+                          movement,
+                          voicePath: state.voicePathFor(movement.id),
+                        ),
+                        onSaved: (updated, voicePath) => context
                             .read<MovementsBloc>()
-                            .add(MovementSaveRequested(updated)),
+                            .add(
+                              MovementSaveRequested(
+                                updated,
+                                voicePath: voicePath,
+                              ),
+                            ),
                       ),
                       onDelete: (movement) => context
                           .read<MovementsBloc>()

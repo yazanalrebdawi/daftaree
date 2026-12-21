@@ -3,19 +3,21 @@ import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/domain/entities/daily_summary.dart';
+import 'package:daftare/features/home/data/models/dashboard_today_model.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 
 class DailyProfitCard extends StatelessWidget {
   const DailyProfitCard({required this.summary, super.key});
 
-  final DailySummary summary;
+  final DashboardTodayModel summary;
 
   @override
   Widget build(BuildContext context) {
-    final isLoss = summary.profitCents < 0;
-    final hasNoMovements =
-        summary.incomeCents == 0 && summary.expenseCents == 0;
+    final profitCents = usdCentsFromDecimal(summary.netProfitUsd);
+    final incomeCents = usdCentsFromDecimal(summary.incomeUsd);
+    final expenseCents = usdCentsFromDecimal(summary.expenseUsd);
+    final isLoss = profitCents < 0;
+    final hasNoMovements = incomeCents == 0 && expenseCents == 0;
     final foreground = AppColors.surface;
     final amountColor = isLoss ? AppColors.loss : AppColors.surface;
     final note = hasNoMovements
@@ -41,7 +43,7 @@ class DailyProfitCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                formatSignedUsd(summary.profitCents),
+                formatSignedUsd(profitCents),
                 textDirection: TextDirection.ltr,
                 style: UI.typography
                     .amount(const TextStyle(fontSize: 36))
@@ -60,7 +62,7 @@ class DailyProfitCard extends StatelessWidget {
                   Expanded(
                     child: _TotalTile(
                       label: AppStrings.homeTotalIncome,
-                      amountCents: summary.incomeCents,
+                      amountCents: incomeCents,
                       color: AppColors.primary,
                       background: AppColors.surface,
                     ),
@@ -69,7 +71,7 @@ class DailyProfitCard extends StatelessWidget {
                   Expanded(
                     child: _TotalTile(
                       label: AppStrings.homeTotalExpenses,
-                      amountCents: summary.expenseCents,
+                      amountCents: expenseCents,
                       color: AppColors.accent,
                       background: AppColors.accentTint,
                     ),

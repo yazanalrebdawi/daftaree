@@ -109,6 +109,9 @@ class APICallManagerImpl implements APICallManager {
     if (body == null) return null;
 
     final dynamic data = body['data'];
+    if (data is List) {
+      return Map<String, dynamic>.from(body);
+    }
     if (data is Map && data['items'] is List) {
       return Map<String, dynamic>.from(data);
     }
@@ -139,7 +142,7 @@ class APICallManagerImpl implements APICallManager {
     required T Function(dynamic value) fromValue,
   }) async {
     final response = await apiMethod();
-    if (response.statusCode != 200) {
+    if (!response.success) {
       _throwRequestFailed(response);
     }
     return fromValue(response.body?['data']);
@@ -152,7 +155,7 @@ class APICallManagerImpl implements APICallManager {
   }) async {
     final response = await apiMethod();
     final body = response.body;
-    if (response.statusCode != 200 || body == null) {
+    if (!response.success || body == null) {
       _throwRequestFailed(response);
     }
     return fromBody(Map<String, dynamic>.from(body));

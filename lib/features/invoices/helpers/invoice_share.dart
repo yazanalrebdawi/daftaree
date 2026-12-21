@@ -4,31 +4,33 @@ import 'package:printing/printing.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
-import 'package:daftare/features/invoices/domain/entities/invoice.dart';
+import 'package:daftare/features/invoices/data/models/invoice_model.dart';
 import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
 import 'package:daftare/features/invoices/helpers/invoice_pdf.dart';
+import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 
 /// Plain-text invoice used as the WhatsApp message.
-String invoiceShareText(Invoice invoice) {
-  final remaining = invoice.isVoided
+String invoiceShareText(InvoiceModel invoice) {
+  final remaining = invoiceIsCancelled(invoice)
       ? AppStrings.invoiceRemainingEmpty
-      : formatUsd(invoice.remainingCents);
+      : formatUsdAmount(invoiceRemainingUsd(invoice));
+  final item = invoiceFirstItem(invoice);
 
   return [
     '${AppStrings.invoiceDetailsTitlePrefix} ${invoice.number}',
-    '${AppStrings.invoiceCustomerLabel}: ${invoice.customerName}',
+    '${AppStrings.invoiceCustomerLabel}: ${invoiceCustomerName(invoice)}',
     '${AppStrings.invoiceDateLabel}: ${formatInvoiceDate(invoice.issuedAt)}',
-    invoice.itemDescription,
-    '${invoice.quantity} ${AppStrings.invoiceQuantityTimesPrice} '
-        '${formatUsd(invoice.unitPriceCents)}',
-    '${AppStrings.invoiceSumLabel}: ${formatUsd(invoice.totalCents)}',
+    item?.description ?? '',
+    '${item?.quantity ?? ''} ${AppStrings.invoiceQuantityTimesPrice} '
+        '${formatUsdAmount(item?.unitPrice ?? invoice.total)}',
+    '${AppStrings.invoiceSumLabel}: ${formatUsdAmount(invoice.totalUsd ?? invoice.total)}',
     '${AppStrings.invoiceStatusLabel}: ${invoiceStatusLabel(invoice.status)}',
     '${AppStrings.invoiceRemainingLabel}: $remaining',
   ].join('\n');
 }
 
 /// Opens WhatsApp with the invoice text. Returns false when it cannot.
-Future<bool> openInvoiceOnWhatsApp(Invoice invoice) async {
+Future<bool> openInvoiceOnWhatsApp(InvoiceModel invoice) async {
   final text = invoiceShareText(invoice);
   final appUri = Uri(
     scheme: 'whatsapp',
@@ -57,7 +59,7 @@ Future<bool> openInvoiceOnWhatsApp(Invoice invoice) async {
 
 /// Builds the invoice PDF and opens the system share sheet.
 /// Returns false when the file cannot be created.
-Future<bool> exportInvoicePdf(Invoice invoice) async {
+Future<bool> exportInvoicePdf(InvoiceModel invoice) async {
   try {
     final bytes = await buildInvoicePdf(invoice);
     await Printing.sharePdf(

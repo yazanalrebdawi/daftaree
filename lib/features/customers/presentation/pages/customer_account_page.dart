@@ -4,7 +4,9 @@ import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
-import 'package:daftare/features/customers/domain/entities/customer.dart';
+import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/features/customers/data/models/customer_model.dart';
+import 'package:daftare/features/customers/helpers/customer_view.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_bloc.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_event.dart';
 import 'package:daftare/features/customers/presentation/widgets/account/customer_account_actions.dart';
@@ -14,7 +16,7 @@ import 'package:daftare/features/customers/presentation/widgets/account/customer
 import 'package:daftare/features/customers/presentation/widgets/account/customer_statement_empty.dart';
 import 'package:daftare/features/customers/presentation/widgets/forms/receive_payment_form.dart';
 
-void openCustomerAccount(BuildContext context, Customer customer) {
+void openCustomerAccount(BuildContext context, CustomerModel customer) {
   final customersBloc = context.read<CustomersBloc>();
   Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -29,7 +31,7 @@ void openCustomerAccount(BuildContext context, Customer customer) {
 class CustomerAccountPage extends StatelessWidget {
   const CustomerAccountPage({required this.customer, super.key});
 
-  final Customer customer;
+  final CustomerModel customer;
 
   @override
   Widget build(BuildContext context) {
@@ -44,10 +46,12 @@ class CustomerAccountPage extends StatelessWidget {
               onDelete: () => _confirmDelete(context),
             ),
             const SizedBox(height: 20),
-            CustomerBalanceCard(balanceCents: customer.balanceCents),
+            CustomerBalanceCard(
+              balanceCents: usdCentsFromDecimal(customer.balanceUsd),
+            ),
             const SizedBox(height: 12),
             CustomerAccountActions(
-              owesMoney: customer.owesMoney,
+              owesMoney: customerOwes(customer),
               onRecordPayment: () => AppBottomSheet.show(
                 context,
                 title: AppStrings.recordPayment,
@@ -74,7 +78,7 @@ class CustomerAccountPage extends StatelessWidget {
       title: '${AppStrings.customerDeleteTitlePrefix} ${customer.name}'
           '${AppStrings.customerDeleteTitleSuffix}',
       subtitle:
-          customer.owesMoney ? '' : AppStrings.customerDeleteConfirmBody,
+          customerOwes(customer) ? '' : AppStrings.customerDeleteConfirmBody,
       child: CustomerDeleteSheet(
         customer: customer,
         onRecordPayment: () => AppBottomSheet.show(

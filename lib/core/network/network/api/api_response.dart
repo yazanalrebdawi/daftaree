@@ -15,7 +15,7 @@ class ApiResponse {
     required this.url,
   });
 
-  bool get success => statusCode == 200;
+  bool get success => statusCode == 200 || statusCode == 201;
   dynamic get data => body?['data'];
 
   String get message =>
