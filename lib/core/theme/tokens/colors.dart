@@ -10,6 +10,7 @@ abstract final class UIColor {
   static const Color accent = Color(0xFFA65D32); // copper
   static const Color primaryTint = Color(0xFFEAF1EC);
   static const Color accentTint = Color(0xFFF7EDE4);
+  static const Color loss = Color(0xFFFF6B5A);
 
   // Neutrals
   static const Color ink = Color(0xFF2C2A28); // primary text
@@ -32,6 +33,7 @@ class UIColors {
   Color get accent => UIColor.accent;
   Color get primaryTint => UIColor.primaryTint;
   Color get accentTint => UIColor.accentTint;
+  Color get loss => UIColor.loss;
   Color get ink => UIColor.ink;
   Color get muted => UIColor.muted;
   Color get line => UIColor.line;

@@ -1,0 +1,36 @@
+import 'package:equatable/equatable.dart';
+import 'package:daftare/features/home/domain/entities/movement.dart';
+
+/// A deleted movement that can still be put back.
+class MovementUndo extends Equatable {
+  const MovementUndo({
+    required this.movement,
+    required this.index,
+    required this.token,
+  });
+
+  final Movement movement;
+  final int index;
+  final int token;
+
+  @override
+  List<Object?> get props => [token];
+}
+
+/// Today's movements, newest first. Nothing is stored beyond this session.
+class MovementsState extends Equatable {
+  const MovementsState({
+    this.movements = const [],
+    this.undo,
+    this.undoToken = 0,
+  });
+
+  final List<Movement> movements;
+
+  /// The latest delete, until it is undone or the countdown ends.
+  final MovementUndo? undo;
+  final int undoToken;
+
+  @override
+  List<Object?> get props => [movements, undo, undoToken];
+}

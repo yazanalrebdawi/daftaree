@@ -30,6 +30,8 @@ class _RegisterFormState extends State<RegisterForm> {
 
   final _formKey = GlobalKey<FormState>();
 
+  var _dualCurrency = false;
+
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -85,7 +87,10 @@ class _RegisterFormState extends State<RegisterForm> {
           const SizedBox(height: 16),
           BaseCurrencySelector(onChanged: () {}),
           const SizedBox(height: 16),
-          DualCurrencySwitchTile(onChanged: () {}),
+          DualCurrencySwitchTile(
+            value: _dualCurrency,
+            onChanged: (enabled) => setState(() => _dualCurrency = enabled),
+          ),
           const SizedBox(height: 24),
           UIButton.primary(
             label: AppStrings.registerButton,

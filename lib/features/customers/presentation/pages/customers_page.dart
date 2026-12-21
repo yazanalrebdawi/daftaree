@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
@@ -7,9 +8,14 @@ import 'package:daftare/core/widgets/app_input.dart';
 import 'package:daftare/core/widgets/app_page_header.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
 import 'package:daftare/features/customers/domain/entities/customer.dart';
-import 'package:daftare/features/customers/presentation/widgets/customer_card.dart';
-import 'package:daftare/features/customers/presentation/widgets/customers_total_card.dart';
-import 'package:daftare/features/customers/presentation/widgets/new_customer_form.dart';
+import 'package:daftare/features/customers/presentation/bloc/customers_bloc.dart';
+import 'package:daftare/features/customers/presentation/bloc/customers_event.dart';
+import 'package:daftare/features/customers/presentation/pages/customer_account_page.dart';
+import 'package:daftare/features/customers/presentation/widgets/forms/new_customer_form.dart';
+import 'package:daftare/features/customers/presentation/widgets/list/customer_card.dart';
+import 'package:daftare/features/customers/presentation/widgets/list/customers_empty_state.dart';
+import 'package:daftare/features/customers/presentation/widgets/list/customers_filter_chips.dart';
+import 'package:daftare/features/customers/presentation/widgets/list/customers_total_card.dart';
 
 class CustomersPage extends StatefulWidget {
   const CustomersPage({required this.customers, super.key});
@@ -22,15 +28,22 @@ class CustomersPage extends StatefulWidget {
 
 class _CustomersPageState extends State<CustomersPage> {
   String _query = '';
+  CustomerListFilter _filter = CustomerListFilter.all;
 
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
-    final visible = widget.customers
-        .where((customer) => customer.name.contains(_query.trim()))
+    final query = _query.trim();
+    final searched = widget.customers
+        .where((customer) => customer.name.contains(query))
         .toList();
+    final owingCount = searched.where((customer) => customer.owesMoney).length;
+    final visible = _filter == CustomerListFilter.owing
+        ? searched.where((customer) => customer.owesMoney).toList()
+        : searched;
     final totalOwedCents = widget.customers
         .fold<int>(0, (sum, customer) => sum + customer.balanceCents);
+    final noCustomers = widget.customers.isEmpty;
 
     return SafeArea(
       bottom: false,
@@ -40,64 +53,78 @@ class _CustomersPageState extends State<CustomersPage> {
           AppPageHeader(title: AppStrings.customersTitle),
           const SizedBox(height: 24),
           CustomersTotalCard(totalOwedCents: totalOwedCents),
-          const SizedBox(height: 16),
-          TextField(
-            onChanged: (value) => setState(() => _query = value),
-            decoration: appInputDecoration(
-              hint: AppStrings.customerSearchHint,
-              suffixIcon: const Icon(Icons.search, color: AppColors.muted),
+          if (!noCustomers) ...[
+            const SizedBox(height: 16),
+            TextField(
+              onChanged: (value) => setState(() => _query = value),
+              decoration: appInputDecoration(
+                hint: AppStrings.customerSearchHint,
+                suffixIcon: const Icon(Icons.search, color: AppColors.muted),
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '${widget.customers.length} ${AppStrings.customersCountUnit}',
-                style: UI.typography.labelMedium.copyWith(
-                  color: AppColors.muted,
-                ),
-              ),
-              Text(
-                AppStrings.customersFilterLabel,
-                style: UI.typography.labelMedium.copyWith(
-                  color: AppColors.muted,
-                ),
-              ),
-            ],
+          CustomersFilterChips(
+            filter: _filter,
+            allCount: searched.length,
+            owingCount: owingCount,
+            onChanged: (filter) => setState(() => _filter = filter),
           ),
           const SizedBox(height: 12),
-          for (final customer in visible) ...[
-            CustomerCard(customer: customer, now: now),
-            const SizedBox(height: 12),
-          ],
-          if (visible.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: Text(
-                  AppStrings.noCustomersFound,
-                  style: UI.typography.bodyMedium.copyWith(
-                    color: AppColors.muted,
+          if (noCustomers)
+            CustomersEmptyState(onAdd: () => _openNewCustomer(context))
+          else ...[
+            for (final customer in visible) ...[
+              CustomerCard(
+                customer: customer,
+                now: now,
+                onTap: () => openCustomerAccount(context, customer),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (visible.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text(
+                    _emptyMessage(query),
+                    style: UI.typography.bodyMedium.copyWith(
+                      color: AppColors.muted,
+                    ),
                   ),
                 ),
               ),
+            const SizedBox(height: 4),
+            UIButton.primary(
+              label: AppStrings.addCustomer,
+              expanded: true,
+              backgroundColor: AppColors.primaryTint,
+              foregroundColor: AppColors.primary,
+              onPressed: () => _openNewCustomer(context),
             ),
-          const SizedBox(height: 4),
-          UIButton.primary(
-            label: AppStrings.addCustomer,
-            expanded: true,
-            backgroundColor: AppColors.primaryTint,
-            foregroundColor: AppColors.primary,
-            onPressed: () => AppBottomSheet.show(
-              context,
-              title: AppStrings.newCustomerTitle,
-              subtitle: AppStrings.newCustomerSubtitle,
-              child: const NewCustomerForm(),
-            ),
-          ),
+          ],
         ],
       ),
     );
+  }
+
+  void _openNewCustomer(BuildContext context) {
+    AppBottomSheet.show(
+      context,
+      title: AppStrings.newCustomerTitle,
+      subtitle: AppStrings.newCustomerSubtitle,
+      child: NewCustomerForm(
+        onSubmit: (name, phone) => context.read<CustomersBloc>().add(
+              CustomerAddRequested(name: name, phone: phone),
+            ),
+      ),
+    );
+  }
+
+  String _emptyMessage(String query) {
+    if (query.isEmpty && _filter == CustomerListFilter.owing) {
+      return AppStrings.customersNoneOwing;
+    }
+    return AppStrings.noCustomersFound;
   }
 }

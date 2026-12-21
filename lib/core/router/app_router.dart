@@ -6,7 +6,7 @@ import 'package:daftare/features/home/navigation/home_routes.dart';
 abstract final class AppRouter {
   static GoRouter create() {
     return GoRouter(
-      initialLocation: AppRoutes.login,
+      initialLocation: AppRoutes.home,
       routes: [
         ...AuthRoutes.routes,
         ...HomeRoutes.routes,

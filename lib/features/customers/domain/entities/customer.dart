@@ -5,10 +5,12 @@ class Customer {
     required this.name,
     required this.balanceCents,
     required this.lastMovementAt,
+    this.phone = '',
   });
 
   final String id;
   final String name;
+  final String phone;
   final int balanceCents;
   final DateTime lastMovementAt;
 

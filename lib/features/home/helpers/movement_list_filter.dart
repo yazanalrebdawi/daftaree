@@ -1,0 +1,101 @@
+import 'package:daftare/features/home/domain/entities/movement.dart';
+
+/// View filter for the full movement list. Null fields mean "all".
+class MovementListFilter {
+  const MovementListFilter({
+    this.type,
+    this.customer,
+    this.from,
+    this.to,
+  });
+
+  final MovementType? type;
+  final String? customer;
+  final DateTime? from;
+  final DateTime? to;
+
+  bool get isActive =>
+      type != null || customer != null || from != null || to != null;
+}
+
+class MovementDayGroup {
+  const MovementDayGroup({required this.day, required this.movements});
+
+  final DateTime day;
+  final List<Movement> movements;
+
+  int get netCents => movements.fold<int>(
+        0,
+        (sum, movement) => sum + signedMovementCents(movement),
+      );
+}
+
+int signedMovementCents(Movement movement) {
+  if (movement.type == MovementType.expense) return -movement.amountCents;
+  return movement.amountCents;
+}
+
+List<Movement> applyMovementFilter(
+  List<Movement> movements,
+  MovementListFilter filter,
+) {
+  return [
+    for (final movement in movements)
+      if (_matches(movement, filter)) movement,
+  ];
+}
+
+List<String> movementCustomerNames(List<Movement> movements) {
+  final names = <String>{
+    for (final movement in movements)
+      if (movement.type != MovementType.expense &&
+          movement.counterparty.trim().isNotEmpty)
+        movement.counterparty,
+  };
+  return names.toList()..sort();
+}
+
+List<MovementDayGroup> groupMovementsByDay(List<Movement> movements) {
+  final byDay = <DateTime, List<Movement>>{};
+  final order = <DateTime>[];
+  for (final movement in movements) {
+    final day = DateTime(
+      movement.occurredAt.year,
+      movement.occurredAt.month,
+      movement.occurredAt.day,
+    );
+    final bucket = byDay[day];
+    if (bucket == null) {
+      byDay[day] = [movement];
+      order.add(day);
+    } else {
+      bucket.add(movement);
+    }
+  }
+  return [
+    for (final day in order)
+      MovementDayGroup(day: day, movements: List.unmodifiable(byDay[day]!)),
+  ];
+}
+
+bool _matches(Movement movement, MovementListFilter filter) {
+  if (filter.type != null && movement.type != filter.type) return false;
+  if (filter.customer != null && movement.counterparty != filter.customer) {
+    return false;
+  }
+  final day = DateTime(
+    movement.occurredAt.year,
+    movement.occurredAt.month,
+    movement.occurredAt.day,
+  );
+  final from = _dateOnly(filter.from);
+  final to = _dateOnly(filter.to);
+  if (from != null && day.isBefore(from)) return false;
+  if (to != null && day.isAfter(to)) return false;
+  return true;
+}
+
+DateTime? _dateOnly(DateTime? date) {
+  if (date == null) return null;
+  return DateTime(date.year, date.month, date.day);
+}

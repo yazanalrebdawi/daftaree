@@ -23,6 +23,7 @@ InputDecoration appInputDecoration({
   Widget? prefixIcon,
   Widget? suffixIcon,
   String? errorText,
+  String? helperText,
 }) {
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(AppSizes.radius),
@@ -33,6 +34,10 @@ InputDecoration appInputDecoration({
     hintText: hint,
     errorText: errorText,
     errorMaxLines: 2,
+    helperText: helperText,
+    helperMaxLines: 2,
+    helperStyle:
+        UI.typography.labelSmall.copyWith(color: AppColors.muted),
     prefixIcon: prefixIcon,
     suffixIcon: suffixIcon,
     hintStyle: UI.typography
@@ -46,6 +51,7 @@ InputDecoration appInputDecoration({
     ),
     border: border,
     enabledBorder: border,
+    disabledBorder: border,
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppSizes.radius),
       borderSide: const BorderSide(

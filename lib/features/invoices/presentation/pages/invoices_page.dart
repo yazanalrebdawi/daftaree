@@ -1,67 +1,164 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/core/widgets/app_page_header.dart';
+import 'package:daftare/core/widgets/app_bottom_sheet.dart';
+import 'package:daftare/core/widgets/ui_button.dart';
 import 'package:daftare/features/invoices/domain/entities/invoice.dart';
-import 'package:daftare/features/invoices/presentation/widgets/invoice_card.dart';
-import 'package:daftare/features/invoices/presentation/widgets/invoice_share_section.dart';
+import 'package:daftare/features/invoices/presentation/bloc/invoices_bloc.dart';
+import 'package:daftare/features/invoices/presentation/bloc/invoices_event.dart';
+import 'package:daftare/features/invoices/presentation/bloc/invoices_state.dart';
+import 'package:daftare/features/invoices/presentation/pages/invoice_details_page.dart';
+import 'package:daftare/features/invoices/presentation/widgets/forms/new_invoice_form.dart';
+import 'package:daftare/features/invoices/presentation/widgets/list/invoice_card.dart';
+import 'package:daftare/features/invoices/presentation/widgets/list/invoice_filter_chips.dart';
+import 'package:daftare/features/invoices/presentation/widgets/list/invoice_share_section.dart';
+import 'package:daftare/features/invoices/presentation/widgets/list/invoices_empty_state.dart';
 
 class InvoicesPage extends StatelessWidget {
-  const InvoicesPage({required this.invoices, super.key});
+  const InvoicesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<InvoicesBloc, InvoicesState>(
+      builder: (context, state) {
+        return _InvoicesContent(invoices: state.invoices);
+      },
+    );
+  }
+}
+
+class _InvoicesContent extends StatefulWidget {
+  const _InvoicesContent({required this.invoices});
 
   final List<Invoice> invoices;
 
   @override
+  State<_InvoicesContent> createState() => _InvoicesContentState();
+}
+
+class _InvoicesContentState extends State<_InvoicesContent> {
+  var _filter = InvoiceListFilter.all;
+
+  @override
   Widget build(BuildContext context) {
-    final paidCount = invoices
-        .where((invoice) => invoice.status == InvoiceStatus.paid)
-        .length;
+    final invoices = widget.invoices;
+    final visible = _visible(invoices);
 
     return SafeArea(
       bottom: false,
       child: ListView(
         padding: const EdgeInsets.all(AppSizes.pageGutter),
         children: [
-          AppPageHeader(title: AppStrings.invoicesTitle),
-          const SizedBox(height: 8),
-          Text(
-            AppStrings.invoicesSubtitle,
-            style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
-          ),
+          _InvoicesHeader(onAdd: () => _openNewInvoice(context)),
           const SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryTint,
-                  borderRadius: BorderRadius.circular(AppSizes.radius),
-                ),
+          if (invoices.isEmpty)
+            InvoicesEmptyState(onAdd: () => _openNewInvoice(context))
+          else ...[
+            InvoiceFilterChips(
+              filter: _filter,
+              invoices: invoices,
+              onChanged: (filter) => setState(() => _filter = filter),
+            ),
+            const SizedBox(height: 12),
+            if (visible.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(
-                  '${AppStrings.paidInvoicesFilter} ($paidCount)',
-                  style: UI.typography.labelMedium.copyWith(
-                    color: AppColors.primary,
+                  AppStrings.invoicesFilterEmpty,
+                  textAlign: TextAlign.center,
+                  style: UI.typography.bodyMedium.copyWith(
+                    color: AppColors.muted,
                   ),
                 ),
-              ),
-              Text(
-                AppStrings.latestInvoices,
-                style:
-                    UI.typography.labelMedium.copyWith(color: AppColors.muted),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          for (final invoice in invoices) ...[
-            InvoiceCard(invoice: invoice),
-            const SizedBox(height: 24),
-            const InvoiceShareSection(),
+              )
+            else
+              for (final invoice in visible) ...[
+                GestureDetector(
+                  onTap: () => openInvoiceDetails(context, invoice.number),
+                  child: InvoiceCard(invoice: invoice),
+                ),
+                const SizedBox(height: 24),
+                InvoiceShareSection(invoice: invoice),
+              ],
           ],
         ],
       ),
+    );
+  }
+
+  List<Invoice> _visible(List<Invoice> invoices) {
+    return switch (_filter) {
+      InvoiceListFilter.all => invoices,
+      InvoiceListFilter.paid => [
+          for (final invoice in invoices)
+            if (invoice.status == InvoiceStatus.paid) invoice,
+        ],
+      InvoiceListFilter.unpaid => [
+          for (final invoice in invoices)
+            if (invoice.status == InvoiceStatus.unpaid) invoice,
+        ],
+      InvoiceListFilter.voided => [
+          for (final invoice in invoices)
+            if (invoice.status == InvoiceStatus.voided) invoice,
+        ],
+    };
+  }
+
+  void _openNewInvoice(BuildContext context) {
+    AppBottomSheet.show(
+      context,
+      title: AppStrings.newInvoiceTitle,
+      subtitle: AppStrings.newInvoiceSubtitle,
+      child: NewInvoiceForm(
+        onSubmit: (input) => context.read<InvoicesBloc>().add(
+              InvoiceAddRequested(
+                customerName: input.customerName,
+                itemDescription: input.itemDescription,
+                quantity: input.quantity,
+                unitPriceCents: input.unitPriceCents,
+                paymentMethod: input.paymentMethod,
+              ),
+            ),
+      ),
+    );
+  }
+}
+
+class _InvoicesHeader extends StatelessWidget {
+  const _InvoicesHeader({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings.invoicesTitle,
+                style: UI.typography.headlineSmall,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                AppStrings.invoicesSubtitle,
+                style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        UIButton.primary(
+          label: AppStrings.newInvoice,
+          height: 40,
+          onPressed: onAdd,
+        ),
+      ],
     );
   }
 }

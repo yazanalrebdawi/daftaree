@@ -24,7 +24,7 @@ All code lives in one feature folder, `lib/features/notifications/`:
 | Payload mapper | `helpers/fcm_message_mapper.dart` |
 | Types | `helpers/notification_type.dart` |
 | Bloc, events, state | `presentation/bloc/notification_*.dart` |
-| Badge | `presentation/widgets/notification_bloc_selector.dart` |
+| Badge | `presentation/widgets/badge/notification_bloc_selector.dart` |
 | Firebase init and background handler registration | `lib/core/bootstrap/firebase_bootstrap_step.dart` |
 | Provider and callback wiring | the root app widget (see Wiring below) |
 

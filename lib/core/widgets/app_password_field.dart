@@ -12,7 +12,9 @@ class AppPasswordField extends StatefulWidget {
     this.focusNode,
     this.textInputAction,
     this.onSubmitted,
+    this.onChanged,
     this.errorText,
+    this.helperText,
     this.validator,
   });
 
@@ -22,7 +24,9 @@ class AppPasswordField extends StatefulWidget {
   final FocusNode? focusNode;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
   final String? errorText;
+  final String? helperText;
   final String? Function(String?)? validator;
 
   @override
@@ -43,7 +47,9 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       focusNode: widget.focusNode,
       textInputAction: widget.textInputAction,
       onSubmitted: widget.onSubmitted,
+      onChanged: widget.onChanged,
       errorText: widget.errorText,
+      helperText: widget.helperText,
       validator: widget.validator,
       obscureText: _isObscured,
       suffixIcon: IconButton(

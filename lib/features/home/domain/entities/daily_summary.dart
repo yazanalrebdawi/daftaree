@@ -9,6 +9,7 @@ class DailySummary {
         .where((movement) => movement.type == type)
         .fold(0, (sum, movement) => sum + movement.amountCents);
 
+    // A customer payment is money in, but it is not a new sale or a new cost.
     return DailySummary(
       incomeCents: sumOf(MovementType.income),
       expenseCents: sumOf(MovementType.expense),

@@ -3,20 +3,15 @@ import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
 
-class DualCurrencySwitchTile extends StatefulWidget {
+class DualCurrencySwitchTile extends StatelessWidget {
   const DualCurrencySwitchTile({
     super.key,
+    required this.value,
     required this.onChanged,
   });
 
-  final VoidCallback onChanged;
-
-  @override
-  State<DualCurrencySwitchTile> createState() => _DualCurrencySwitchTileState();
-}
-
-class _DualCurrencySwitchTileState extends State<DualCurrencySwitchTile> {
-  bool _enabled = false;
+  final bool value;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -50,11 +45,8 @@ class _DualCurrencySwitchTileState extends State<DualCurrencySwitchTile> {
             ),
           ),
           Switch(
-            value: _enabled,
-            onChanged: (enabled) {
-              setState(() => _enabled = enabled);
-              widget.onChanged();
-            },
+            value: value,
+            onChanged: onChanged,
             thumbColor: const WidgetStatePropertyAll(AppColors.surface),
             trackColor: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.selected)) {

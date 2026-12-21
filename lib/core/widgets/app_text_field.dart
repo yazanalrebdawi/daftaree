@@ -13,9 +13,14 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.onSubmitted,
+    this.onChanged,
     this.obscureText = false,
+    this.readOnly = false,
+    this.enabled = true,
+    this.prefixIcon,
     this.suffixIcon,
     this.errorText,
+    this.helperText,
     this.validator,
   });
 
@@ -26,9 +31,14 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
   final bool obscureText;
+  final bool readOnly;
+  final bool enabled;
+  final Widget? prefixIcon;
   final Widget? suffixIcon;
   final String? errorText;
+  final String? helperText;
   final String? Function(String?)? validator;
 
   @override
@@ -44,13 +54,18 @@ class AppTextField extends StatelessWidget {
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           onFieldSubmitted: onSubmitted,
+          onChanged: onChanged,
           obscureText: obscureText,
+          readOnly: readOnly,
+          enabled: enabled,
           validator: validator,
           style: UI.typography.body(const TextStyle(fontSize: 16)),
           decoration: appInputDecoration(
             hint: hint,
+            prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
             errorText: errorText,
+            helperText: helperText,
           ),
         ),
       ],

@@ -1,3 +1,4 @@
+import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/features/reports/domain/entities/report_bucket.dart';
 
 /// Placeholder report buckets until the API data source is added.
@@ -22,4 +23,36 @@ const List<ReportBucket> _weekly = [
   ReportBucket(label: 'أربعاء', incomeCents: 6500, expenseCents: 0),
   ReportBucket(label: 'خميس', incomeCents: 11000, expenseCents: 1200),
   ReportBucket(label: 'جمعة', incomeCents: 3000, expenseCents: 500),
+];
+
+/// Category bars under the chart. Amounts sum to that period's expenses.
+List<ExpenseCategoryTotal> sampleExpenseCategories(ReportPeriod period) =>
+    switch (period) {
+      ReportPeriod.monthly => _monthlyCategories,
+      ReportPeriod.weekly => _weeklyCategories,
+    };
+
+const List<ExpenseCategoryTotal> _monthlyCategories = [
+  ExpenseCategoryTotal(label: AppStrings.expenseCategoryGoods, cents: 70000),
+  ExpenseCategoryTotal(label: AppStrings.expenseCategoryRent, cents: 15000),
+  ExpenseCategoryTotal(
+    label: AppStrings.expenseCategoryOperations,
+    cents: 6000,
+  ),
+  ExpenseCategoryTotal(
+    label: AppStrings.expenseCategoryTransport,
+    cents: 4000,
+  ),
+];
+
+const List<ExpenseCategoryTotal> _weeklyCategories = [
+  ExpenseCategoryTotal(label: AppStrings.expenseCategoryGoods, cents: 18000),
+  ExpenseCategoryTotal(
+    label: AppStrings.expenseCategoryOperations,
+    cents: 4800,
+  ),
+  ExpenseCategoryTotal(
+    label: AppStrings.expenseCategoryTransport,
+    cents: 4000,
+  ),
 ];
