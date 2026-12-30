@@ -41,9 +41,11 @@ class MovementUndoListener extends StatelessWidget {
                   action: SnackBarAction(
                     label: AppStrings.movementUndo,
                     textColor: AppColors.surface,
-                    onPressed: () => context
-                        .read<MovementsBloc>()
-                        .add(MovementUndoRequested(undo.token)),
+                    onPressed: () {
+                      context
+                          .read<MovementsBloc>()
+                          .add(MovementUndoRequested(undo.token));
+                    },
                   ),
                 ),
               )

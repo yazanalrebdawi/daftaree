@@ -24,6 +24,14 @@ class MovementDismissible extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (movement.invoice != null) {
+      return MovementCard(
+        movement: movement,
+        voicePath: voicePath,
+        onTap: onTap,
+      );
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppSizes.radius),
       child: Dismissible(

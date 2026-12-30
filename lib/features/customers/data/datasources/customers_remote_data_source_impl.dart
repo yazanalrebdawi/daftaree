@@ -6,8 +6,10 @@ import 'package:daftare/core/network/network/api/api_request.dart';
 import 'package:daftare/features/customers/data/datasources/customers_remote_data_source.dart';
 import 'package:daftare/features/customers/data/models/customer_response_model.dart';
 import 'package:daftare/features/customers/data/models/customers_page_model.dart';
+import 'package:daftare/features/customers/data/models/customers_search_page_model.dart';
 import 'package:daftare/features/customers/params/customer_write_params.dart';
 import 'package:daftare/features/customers/params/customers_list_params.dart';
+import 'package:daftare/features/customers/params/customers_search_params.dart';
 
 class CustomersRemoteDataSourceImpl implements CustomersRemoteDataSource {
   CustomersRemoteDataSourceImpl({
@@ -37,6 +39,21 @@ class CustomersRemoteDataSourceImpl implements CustomersRemoteDataSource {
           lastPage: (metaMap['last_page'] as num?)?.toInt() ?? 1,
         );
       },
+    );
+  }
+
+  @override
+  Future<CustomersSearchPageModel> searchCustomers(
+    CustomersSearchParams params,
+  ) {
+    return apiCallManager.callForBodyValue(
+      apiMethod: () => api.get(
+        ApiRequest(
+          url: ApiEndpoints.customersSearch,
+          params: params.toQuery(),
+        ),
+      ),
+      fromBody: CustomersSearchPageModel.fromJson,
     );
   }
 

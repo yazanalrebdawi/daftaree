@@ -11,5 +11,6 @@
 - Do not delete unrelated comments or code while you are there.
 - Before saying a change is done, run `flutter analyze`. If it cannot run, say so and name the reason.
 - Do not run tests, including `flutter test`, unless the user asks for them, or you ask the user first and they agree. Do not write or edit tests until the user asks you to.
+- Do not run the app, including `flutter run`, unless the user asks for it, or you ask the user first and they agree.
 - Do not launch the `qa-reviewer` or `searcher` subagents unless the user asks for them, or you ask the user first and they agree. Search the code yourself.
 - Do not commit or push unless the user asks.

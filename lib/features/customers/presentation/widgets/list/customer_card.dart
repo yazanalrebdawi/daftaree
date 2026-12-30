@@ -3,23 +3,23 @@ import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/features/customers/data/models/customer_model.dart';
 import 'package:daftare/features/customers/helpers/customer_view.dart';
 import 'package:daftare/features/customers/helpers/last_movement_label.dart';
-import 'package:daftare/features/customers/presentation/widgets/forms/receive_payment_form.dart';
 
 class CustomerCard extends StatelessWidget {
   const CustomerCard({
     required this.customer,
     required this.now,
     required this.onTap,
+    required this.onRecordPayment,
     super.key,
   });
 
   final CustomerModel customer;
   final DateTime now;
   final VoidCallback onTap;
+  final VoidCallback onRecordPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -64,14 +64,7 @@ class CustomerCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 GestureDetector(
-                  onTap: owes
-                      ? () => AppBottomSheet.show(
-                            context,
-                            title: AppStrings.recordPayment,
-                            subtitle: customer.name,
-                            child: ReceivePaymentForm(customer: customer),
-                          )
-                      : null,
+                  onTap: owes ? onRecordPayment : null,
                   child: Text(
                     owes ? AppStrings.recordPayment : AppStrings.settledMark,
                     style: UI.typography.labelLarge.copyWith(

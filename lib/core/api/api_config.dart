@@ -12,7 +12,7 @@ class ApiConfig {
   final bool enableLogging;
 
   static const ApiConfig current = ApiConfig(
-    baseUrl: 'http://10.0.2.2:8000/api/',
+    baseUrl: 'http://192.168.1.101:8000/api/',
     timeout: Duration(seconds: 30),
     enableLogging: kDebugMode,
   );

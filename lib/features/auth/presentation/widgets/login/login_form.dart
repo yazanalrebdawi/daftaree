@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/validation_manager.dart';
-import 'package:daftare/core/router/path_routes.dart';
 import 'package:daftare/core/widgets/app_input.dart';
 import 'package:daftare/core/widgets/app_password_field.dart';
+import 'package:daftare/core/widgets/loading_button_bloc_builder.dart';
 import 'package:daftare/core/widgets/phone_number_text_filed.dart';
-import 'package:daftare/core/widgets/ui_button.dart';
+import 'package:daftare/features/auth/params/login_params.dart';
+import 'package:daftare/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:daftare/features/auth/presentation/bloc/auth_event.dart';
+import 'package:daftare/features/auth/presentation/bloc/auth_state.dart';
 
 /// Phone, password, and the login button, validated as one form.
 class LoginForm extends StatefulWidget {
@@ -24,6 +27,20 @@ class _LoginFormState extends State<LoginForm> {
   final _passwordFocus = FocusNode();
 
   final _formKey = GlobalKey<FormState>();
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    context.read<AuthBloc>().add(
+          LoginRequested(
+            LoginParams(
+              phone:
+                  '0${ValidationManager.nationalDigits(_phoneController.text)}',
+              password: _passwordController.text,
+            ),
+          ),
+        );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,11 +71,10 @@ class _LoginFormState extends State<LoginForm> {
             validator: ValidationManager.validatePassword,
           ),
           const SizedBox(height: 24),
-          UIButton.primary(
+          LoadingButtonBlocBuilder<AuthBloc, AuthState>(
+            isLoadingFromState: (state) => state.isLoggingIn,
             label: AppStrings.loginButton,
-            expanded: true,
-            validate: () => _formKey.currentState?.validate() ?? false,
-            onPressed: () => context.go(AppRoutes.home),
+            onPressed: _submit,
           ),
         ],
       ),

@@ -1,21 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
 import 'package:daftare/core/widgets/app_input.dart';
-import 'package:daftare/core/widgets/ui_button.dart';
-import 'package:daftare/features/customers/data/datasources/sample_customer_data.dart';
+import 'package:daftare/core/widgets/loading_button_bloc_builder.dart';
+import 'package:daftare/core/widgets/toast_notification.dart';
+import 'package:daftare/features/customers/data/models/customer_model.dart';
+import 'package:daftare/features/customers/presentation/bloc/customers_list/customers_list_bloc.dart';
+import 'package:daftare/features/customers/presentation/bloc/customers_list/customers_list_event.dart';
+import 'package:daftare/features/customers/presentation/bloc/customers_list/customers_list_state.dart';
+import 'package:daftare/features/home/helpers/customer_lookup.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
+import 'package:daftare/features/home/helpers/movement_amount.dart';
+import 'package:daftare/features/home/helpers/movement_categories.dart';
 import 'package:daftare/features/home/helpers/movement_choices.dart';
-import 'package:daftare/features/home/helpers/transaction_from_entry.dart';
+import 'package:daftare/features/home/helpers/movement_write.dart';
 import 'package:daftare/features/home/helpers/transaction_view.dart';
+import 'package:daftare/features/home/home_enums.dart';
+import 'package:daftare/features/home/presentation/bloc/movements/movements_bloc.dart';
+import 'package:daftare/features/home/presentation/bloc/movements/movements_event.dart';
+import 'package:daftare/features/home/presentation/bloc/movements/movements_state.dart';
 import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/edit_voice_note.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_choice.dart';
-import 'package:daftare/features/home/presentation/widgets/new_movement/movement_preview.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_type_selector.dart';
-import 'package:daftare/features/home/presentation/widgets/new_movement/new_movement_choices.dart';
+import 'package:daftare/features/transactions/data/models/category_model.dart';
 
 /// Values shown in the manual details form.
 class ManualMovementDraft {
@@ -25,11 +36,11 @@ class ManualMovementDraft {
     required this.currency,
     required this.paymentMethod,
     required this.customerName,
-    required this.incomeCategory,
-    required this.expenseCategory,
+    required this.categoryKey,
     required this.date,
     required this.description,
     this.id,
+    this.customerId,
     this.voicePath,
     this.exchangeRateSyp,
   });
@@ -40,21 +51,16 @@ class ManualMovementDraft {
   }) {
     final type = movementTypeFromCode(movement.type);
     final isExpense = type == MovementType.expense;
-    final category = movement.categoryLabel ?? movement.category;
     return ManualMovementDraft(
       id: movement.id,
       voicePath: voicePath,
       type: type,
-      amountText: _amountText(transactionEnteredHundredths(movement)),
+      amountText: movement.amount.toString(),
       currency: movementCurrencyFromCode(movement.currency),
       paymentMethod: paymentMethodFromCode(movement.paymentMethod),
-      customerName: isExpense
-          ? sampleCustomers(DateTime.now()).first.name
-          : transactionCounterparty(movement),
-      incomeCategory: incomeCategoryFromLabel(category),
-      expenseCategory: expenseCategoryFromLabel(
-        category ?? transactionCounterparty(movement),
-      ),
+      customerId: isExpense ? null : movement.customer?.id,
+      customerName: isExpense ? '' : (movement.customer?.name ?? ''),
+      categoryKey: movement.category ?? defaultCategoryKey(type),
       exchangeRateSyp: transactionRateSyp(movement),
       date: movement.occurredAt,
       description: transactionTitle(movement),
@@ -68,42 +74,41 @@ class ManualMovementDraft {
   final String amountText;
   final MovementCurrency currency;
   final PaymentMethod paymentMethod;
+  final int? customerId;
   final String customerName;
-  final IncomeCategory incomeCategory;
-  final ExpenseCategory expenseCategory;
+  final String categoryKey;
   final DateTime date;
   final String description;
 }
 
-/// Called when the manual form saves a movement and its session voice path.
-typedef MovementSaved = void Function(
-  TransactionModel movement,
-  String? voicePath,
-);
-
-/// Opens the manual details form. [onSaved] receives the edited movement.
+/// Opens the manual details form. Saving updates the movement on the server.
 void showManualMovementSheet(
   BuildContext context, {
   required ManualMovementDraft draft,
-  required MovementSaved onSaved,
 }) {
+  context.read<CustomersListBloc>().add(const CustomersRequested());
+  context.read<MovementsBloc>().add(const MovementCategoriesRequested());
   AppBottomSheet.show(
     context,
     title: AppStrings.movementEditManually,
     subtitle: '',
-    child: ManualMovementSheet(draft: draft, onSaved: onSaved),
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: context.read<MovementsBloc>()),
+        BlocProvider.value(value: context.read<CustomersListBloc>()),
+      ],
+      child: ManualMovementSheet(draft: draft),
+    ),
   );
 }
 
 class ManualMovementSheet extends StatefulWidget {
   const ManualMovementSheet({
     required this.draft,
-    required this.onSaved,
     super.key,
   });
 
   final ManualMovementDraft draft;
-  final MovementSaved onSaved;
 
   @override
   State<ManualMovementSheet> createState() => _ManualMovementSheetState();
@@ -116,9 +121,9 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
   late MovementType _type;
   late MovementCurrency _currency;
   late PaymentMethod _paymentMethod;
+  int? _customerId;
   late String _customerName;
-  late IncomeCategory _incomeCategory;
-  late ExpenseCategory _expenseCategory;
+  late String _categoryKey;
   late DateTime _date;
   String? _voicePath;
   String? _amountError;
@@ -130,9 +135,9 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
     _type = draft.type;
     _currency = draft.currency;
     _paymentMethod = draft.paymentMethod;
+    _customerId = draft.customerId;
     _customerName = draft.customerName;
-    _incomeCategory = draft.incomeCategory;
-    _expenseCategory = draft.expenseCategory;
+    _categoryKey = draft.categoryKey;
     _date = _clampToToday(draft.date);
     _voicePath = draft.voicePath;
     _amountController = TextEditingController(text: draft.amountText);
@@ -140,11 +145,10 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
     _dateController = TextEditingController(text: _dateLabel(_date));
   }
 
-  List<String> get _customers {
-    final names =
-        sampleCustomers(DateTime.now()).map((customer) => customer.name);
+  List<String> _customerNames(List<CustomerModel> customers) {
+    final names = customerNames(customers);
     if (_customerName.isEmpty || names.contains(_customerName)) {
-      return names.toList();
+      return names;
     }
     return [_customerName, ...names];
   }
@@ -171,42 +175,50 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
     });
   }
 
-  void _save() {
-    final cents = centsFromAmount(_amountController.text);
-    if (cents == null) {
+  void _save(List<CustomerModel> customers) {
+    final amount = apiAmountFromInput(_amountController.text);
+    if (amount == null) {
       setState(() => _amountError = AppStrings.movementAmountInvalid);
       return;
     }
 
+    final customerId = _type == MovementType.expense
+        ? null
+        : (_customerId ?? customerIdByName(customers, _customerName));
+    final needsCustomer = _type == MovementType.customerPayment ||
+        (_type == MovementType.income &&
+            _paymentMethod == PaymentMethod.credit);
+    if (needsCustomer && customerId == null) {
+      ToastificationUtil.error(AppStrings.movementCustomerRequired);
+      return;
+    }
+
     final description = _descriptionController.text.trim();
-    widget.onSaved(
-      transactionFromEntry(
-        id: widget.draft.id ?? DateTime.now().microsecondsSinceEpoch,
-        type: _type,
-        enteredHundredths: cents,
-        currency: _currency,
-        paymentMethod: _paymentMethod,
-        customerName: _counterparty(),
-        categoryLabel: _category(),
-        occurredAt: _date,
-        description: description,
-        exchangeRateSyp: widget.draft.exchangeRateSyp,
-      ),
-      _voicePath,
+    final params = movementWriteParams(
+      type: _type,
+      amount: amount,
+      currency: _currency,
+      paymentMethod: _paymentMethod,
+      customerId: customerId,
+      category:
+          _type == MovementType.customerPayment ? null : _categoryKey,
+      occurredAt: _date,
+      description: description,
     );
-    Navigator.of(context).pop();
+    final id = widget.draft.id;
+    final bloc = context.read<MovementsBloc>();
+    if (id == null) {
+      bloc.add(MovementCreateRequested(params, voicePath: _voicePath));
+    } else {
+      bloc.add(
+        MovementUpdateRequested(
+          id: id,
+          params: params,
+          voicePath: _voicePath,
+        ),
+      );
+    }
   }
-
-  String _counterparty() {
-    if (_type == MovementType.expense) return '';
-    return _customerName;
-  }
-
-  String? _category() => switch (_type) {
-        MovementType.income => incomeCategoryLabel(_incomeCategory),
-        MovementType.expense => expenseCategoryLabel(_expenseCategory),
-        MovementType.customerPayment => null,
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -216,7 +228,31 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
     final showCustomer = _type != MovementType.expense;
     final showPayment = _type != MovementType.expense;
 
-    return ConstrainedBox(
+    return BlocListener<MovementsBloc, MovementsState>(
+      listenWhen: (previous, current) {
+        final saved = (current.success == MovementsSuccess.created ||
+                current.success == MovementsSuccess.updated) &&
+            previous.success != current.success;
+        final failed = current.errorMessage != null &&
+            current.errorMessage != previous.errorMessage;
+        return saved || failed;
+      },
+      listener: (context, state) {
+        if (state.success == MovementsSuccess.created ||
+            state.success == MovementsSuccess.updated) {
+          Navigator.of(context).pop();
+          return;
+        }
+        final message = state.errorMessage;
+        if (message == null || message.isEmpty) return;
+        ToastificationUtil.error(message);
+      },
+      child: BlocBuilder<CustomersListBloc, CustomersListState>(
+        buildWhen: (previous, current) =>
+            previous.customers != current.customers,
+        builder: (context, customersState) {
+          final customers = _customerNames(customersState.customers);
+          return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: available),
       child: SingleChildScrollView(
         child: Column(
@@ -230,7 +266,14 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
             MovementTypeSelector(
               type: _type,
               filled: false,
-              onChanged: (type) => setState(() => _type = type),
+              onChanged: (type) => setState(() {
+                _type = type;
+                _categoryKey = defaultCategoryKey(type);
+                if (type == MovementType.expense) {
+                  _customerId = null;
+                  _customerName = '';
+                }
+              }),
             ),
             const SizedBox(height: 16),
             Text(
@@ -310,13 +353,19 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
               const SizedBox(height: 16),
               AppDropdown<String>(
                 label: AppStrings.movementCustomerLabel,
-                items: _customers,
+                items: customers,
                 value:
-                    _customers.contains(_customerName) ? _customerName : null,
+                    customers.contains(_customerName) ? _customerName : null,
                 itemLabel: (name) => name,
                 onChanged: (name) {
                   if (name == null) return;
-                  setState(() => _customerName = name);
+                  setState(() {
+                    _customerName = name;
+                    _customerId = customerIdByName(
+                      customersState.customers,
+                      name,
+                    );
+                  });
                 },
               ),
               const SizedBox(height: 4),
@@ -325,29 +374,32 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
                 style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
               ),
             ],
-            const SizedBox(height: 16),
-            if (_type == MovementType.expense)
-              AppDropdown<ExpenseCategory>(
-                label: AppStrings.movementCategoryLabel,
-                items: ExpenseCategory.values,
-                value: _expenseCategory,
-                itemLabel: expenseCategoryLabel,
-                onChanged: (category) {
-                  if (category == null) return;
-                  setState(() => _expenseCategory = category);
-                },
-              )
-            else
-              AppDropdown<IncomeCategory>(
-                label: AppStrings.movementCategoryLabel,
-                items: IncomeCategory.values,
-                value: _incomeCategory,
-                itemLabel: incomeCategoryLabel,
-                onChanged: (category) {
-                  if (category == null) return;
-                  setState(() => _incomeCategory = category);
+            if (_type != MovementType.customerPayment) ...[
+              const SizedBox(height: 16),
+              BlocBuilder<MovementsBloc, MovementsState>(
+                buildWhen: (previous, current) =>
+                    previous.categories != current.categories,
+                builder: (context, movementsState) {
+                  final categories = movementCategoriesForType(
+                    movementsState.categories,
+                    _type,
+                  );
+                  final keys = [
+                    for (final category in categories) category.key,
+                  ];
+                  return AppDropdown<String>(
+                    label: AppStrings.movementCategoryLabel,
+                    items: keys,
+                    value: keys.contains(_categoryKey) ? _categoryKey : null,
+                    itemLabel: (key) => _categoryLabel(categories, key),
+                    onChanged: (key) {
+                      if (key == null) return;
+                      setState(() => _categoryKey = key);
+                    },
+                  );
                 },
               ),
+            ],
             const SizedBox(height: 16),
             Text(
               AppStrings.movementDateLabel,
@@ -390,13 +442,16 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
               onChanged: (path) => setState(() => _voicePath = path),
             ),
             const SizedBox(height: 24),
-            UIButton.primary(
+            LoadingButtonBlocBuilder<MovementsBloc, MovementsState>(
+              isLoadingFromState: (state) => state.isSaving,
               label: AppStrings.movementSave,
-              expanded: true,
-              onPressed: _save,
+              onPressed: () => _save(customersState.customers),
             ),
           ],
         ),
+      ),
+          );
+        },
       ),
     );
   }
@@ -418,15 +473,9 @@ DateTime _clampToToday(DateTime date) {
 
 String _dateLabel(DateTime date) => formatMovementDate(date, DateTime.now());
 
-String _amountText(int cents) {
-  final whole = cents ~/ 100;
-  final fraction = (cents % 100).toString().padLeft(2, '0');
-  return '$whole.$fraction';
-}
-
-ExpenseCategory expenseCategoryFromLabel(String label) {
-  for (final category in ExpenseCategory.values) {
-    if (expenseCategoryLabel(category) == label) return category;
+String _categoryLabel(List<CategoryModel> categories, String key) {
+  for (final category in categories) {
+    if (category.key == key) return category.label;
   }
-  return ExpenseCategory.other;
+  return key;
 }

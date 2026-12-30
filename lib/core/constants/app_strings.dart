@@ -164,6 +164,8 @@ abstract final class AppStrings {
   static const String customersTitle = 'العملاء والمستحقات';
   static const String totalReceivables = 'إجمالي المستحقات';
   static const String customerSearchHint = 'ابحث عن اسم العميل';
+  static const String customerSearchTitle = 'بحث عن عميل';
+  static const String customerSearchEmpty = 'اكتب اسم العميل للبحث.';
   static const String customersFilterAll = 'الكل';
   static const String customersFilterOwing = 'عليهم مستحقات';
   static const String noCustomersFound = 'لا يوجد عميل بهذا الاسم.';
@@ -173,6 +175,8 @@ abstract final class AppStrings {
   static const String customersNoneOwing = 'لا يوجد عملاء عليهم مستحقات.';
   static const String customerOwes = 'المستحق على العميل';
   static const String customerCreditSale = 'بيع بالدين';
+  static const String customerCashSale = 'بيع نقدي';
+  static const String customerStatementPayment = 'دفعة';
   static const String customerEdit = 'تعديل';
   static const String customerDeleteTitlePrefix = 'حذف العميل';
   static const String customerDeleteTitleSuffix = '؟';
@@ -234,9 +238,18 @@ abstract final class AppStrings {
   static const String newCustomerNote =
       'يبدأ حساب العميل برصيد 0.00\$، وتضاف المستحقات مع الحركات الآجلة.';
   static const String addCustomerSubmit = 'إضافة العميل';
+  static const String editCustomerTitle = 'تعديل العميل';
+  static const String editCustomerSubtitle = 'حدّث الاسم أو رقم الهاتف';
+  static const String customersRetry = 'حاول مرة أخرى';
+  static const String homeRetry = 'حاول مرة أخرى';
+  static const String movementParse = 'تحليل';
+  static const String movementCustomerRequired = 'اختر العميل';
+  static const String movementNoCustomer = 'بدون عميل';
+  static const String movementPickCustomer = 'اختر العميل أو أضف اسماً جديداً';
 
   // Reports
   static const String reportsTitle = 'التقارير';
+  static const String reportsRetry = 'حاول مرة أخرى';
   static const String periodWeekly = 'أسبوعي';
   static const String periodMonthly = 'شهري';
   static const String periodThisWeek = 'هذا الأسبوع';
@@ -263,9 +276,19 @@ abstract final class AppStrings {
   static const String invoicesEmptyBody =
       'أصدر أول فاتورة من زر «فاتورة جديدة» أو من تفاصيل عملية بيع.';
   static const String newInvoiceTitle = 'فاتورة جديدة';
-  static const String newInvoiceSubtitle = 'تُحفظ في هذه الجلسة إلى أن يُربط الخادم.';
+  static const String newInvoiceSubtitle =
+      'إصدار الفاتورة يسجّل البيع أيضاً. يحتاج اتصالاً بالخادم.';
   static const String invoiceIssue = 'إصدار الفاتورة';
   static const String invoiceCustomerRequired = 'أدخل اسم العميل';
+  static const String invoiceCreditCustomerRequired =
+      'البيع بالدين يحتاج اسم العميل.';
+  static const String invoiceCustomerOptional = 'اختياري للبيع النقدي';
+  static const String invoicesRetry = 'حاول مرة أخرى';
+  static const String invoicePartial = 'مدفوعة جزئياً';
+  static const String invoiceFromSaleTitle = 'فاتورة لهذا البيع';
+  static const String invoiceFromSaleSubtitle =
+      'مجموع البنود يجب أن يساوي مبلغ البيع.';
+  static const String invoiceOpen = 'عرض الفاتورة';
   static const String invoiceDescriptionRequired = 'أدخل وصف البند';
   static const String invoiceQuantityInvalid = 'أدخل كمية أكبر من صفر';
   static const String invoicePriceInvalid = 'أدخل سعر الوحدة';
@@ -288,6 +311,7 @@ abstract final class AppStrings {
   static const String invoiceSumLabel = 'المجموع';
   static const String invoiceCurrencyLabel = 'العملة';
   static const String invoiceCurrencyUsd = 'دولار (USD)';
+  static const String invoiceCurrencySyp = 'ليرة (SYP)';
   static const String invoiceStatusLabel = 'الحالة';
   static const String invoiceRemainingLabel = 'المتبقي';
   static const String invoiceRemainingEmpty = '—';
@@ -330,11 +354,15 @@ abstract final class AppStrings {
   static const String saveChanges = 'حفظ التغييرات';
   static const String accountSection = 'الحساب';
   static const String logout = 'تسجيل الخروج';
+  static const String logoutConfirmTitle = 'تسجيل الخروج؟';
+  static const String logoutConfirmBody =
+      'هل تريد تسجيل الخروج من هذا الجهاز؟';
+  static const String logoutConfirmBack = 'تراجع';
   static const String deleteAccount = 'حذف الحساب';
   static const String deleteAccountNote = 'لا يمكن التراجع عن حذف الحساب.';
   static const String deleteAccountTitle = 'حذف الحساب؟';
   static const String deleteAccountConfirmBody =
-      'سيتم حذف بيانات المحل من هذا الجهاز.';
+      'سيتم حذف الحساب وكل بيانات المحل نهائياً. أدخل كلمة السر للتأكيد.';
   static const String deleteAccountAction = 'حذف الحساب';
   static const String deleteAccountBack = 'تراجع';
   static const String currentPasswordLabel = 'كلمة السر الحالية';
@@ -344,4 +372,11 @@ abstract final class AppStrings {
   static const String passwordConfirmMismatch =
       'تأكيد كلمة المرور غير متطابق';
   static const String passwordChanged = 'تم تغيير كلمة السر';
+  static const String settingsSaved = 'تم الحفظ';
+  static const String settingsRetry = 'حاول مرة أخرى';
+
+  static const String commonLoading = 'جارٍ التحميل';
+  static const String toastSomethingWentWrong = 'حدث خطأ، حاول مرة أخرى';
+  static const String toastSuccess = 'تم بنجاح';
+  static const String toastWarning = 'تنبيه';
 }

@@ -5,7 +5,8 @@ import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/app_text_field.dart';
-import 'package:daftare/core/widgets/ui_button.dart';
+import 'package:daftare/core/widgets/loading_button_bloc_builder.dart';
+import 'package:daftare/core/widgets/toast_notification.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_bloc.dart';
 import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_event.dart';
@@ -57,8 +58,22 @@ class _ExchangeRateFormState extends State<ExchangeRateForm> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ExchangeRateBloc, ExchangeRateState>(
-      listenWhen: (previous, current) => !previous.saved && current.saved,
-      listener: (context, state) => Navigator.of(context).pop(),
+      listenWhen: (previous, current) {
+        final saved = !previous.saved && current.saved;
+        final failed = current.errorMessage != null &&
+            current.errorMessage != previous.errorMessage &&
+            current.errorMessage != AppStrings.exchangeRateInvalid;
+        return saved || failed;
+      },
+      listener: (context, state) {
+        if (state.saved) {
+          Navigator.of(context).pop();
+          return;
+        }
+        final message = state.errorMessage;
+        if (message == null || message.isEmpty) return;
+        ToastificationUtil.error(message);
+      },
       builder: (context, state) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -110,9 +125,9 @@ class _ExchangeRateFormState extends State<ExchangeRateForm> {
                   .add(const ExchangeRateLastCorrectionRequested()),
             ),
             const SizedBox(height: 16),
-            UIButton.primary(
+            LoadingButtonBlocBuilder<ExchangeRateBloc, ExchangeRateState>(
+              isLoadingFromState: (state) => state.isSaving,
               label: AppStrings.saveExchangeRate,
-              expanded: true,
               onPressed: () => context
                   .read<ExchangeRateBloc>()
                   .add(const ExchangeRateSaveRequested()),

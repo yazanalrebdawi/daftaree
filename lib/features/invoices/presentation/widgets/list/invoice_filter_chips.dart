@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/invoices/data/models/invoice_model.dart';
-import 'package:daftare/features/invoices/helpers/invoice_view.dart';
+import 'package:daftare/features/invoices/data/models/invoices_summary_model.dart';
 
 enum InvoiceListFilter { all, paid, unpaid, voided }
 
 class InvoiceFilterChips extends StatelessWidget {
   const InvoiceFilterChips({
     required this.filter,
-    required this.invoices,
+    required this.summary,
     required this.onChanged,
     super.key,
   });
 
   final InvoiceListFilter filter;
-  final List<InvoiceModel> invoices;
+  final InvoicesSummaryModel? summary;
   final ValueChanged<InvoiceListFilter> onChanged;
 
   @override
@@ -26,44 +25,30 @@ class InvoiceFilterChips extends StatelessWidget {
       children: [
         _InvoiceFilterChip(
           label: AppStrings.customersFilterAll,
-          count: invoices.length,
+          count: summary?.invoicesCount ?? 0,
           selected: filter == InvoiceListFilter.all,
           onTap: () => onChanged(InvoiceListFilter.all),
         ),
         _InvoiceFilterChip(
           label: AppStrings.paidInvoicesFilter,
-          count: _count(invoiceStatusPaid),
+          count: summary?.paidCount ?? 0,
           selected: filter == InvoiceListFilter.paid,
           onTap: () => onChanged(InvoiceListFilter.paid),
         ),
         _InvoiceFilterChip(
           label: AppStrings.invoiceUnpaid,
-          count: _unpaidCount(),
+          count: summary?.unpaidCount ?? 0,
           selected: filter == InvoiceListFilter.unpaid,
           onTap: () => onChanged(InvoiceListFilter.unpaid),
         ),
         _InvoiceFilterChip(
           label: AppStrings.invoiceVoided,
-          count: _count(invoiceStatusCancelled),
+          count: summary?.cancelledCount ?? 0,
           selected: filter == InvoiceListFilter.voided,
           onTap: () => onChanged(InvoiceListFilter.voided),
         ),
       ],
     );
-  }
-
-  int _count(String status) {
-    return invoices.where((invoice) => invoice.status == status).length;
-  }
-
-  int _unpaidCount() {
-    return invoices
-        .where(
-          (invoice) =>
-              invoice.status == invoiceStatusUnpaid ||
-              invoice.status == invoiceStatusPartial,
-        )
-        .length;
   }
 }
 

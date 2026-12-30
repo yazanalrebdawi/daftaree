@@ -4,19 +4,17 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
-import 'package:daftare/features/home/data/datasources/sample_movement_data.dart';
-import 'package:daftare/features/invoices/data/datasources/sample_invoice_data.dart';
 import 'package:daftare/features/invoices/data/models/invoice_model.dart';
+import 'package:daftare/features/invoices/data/models/shop_model.dart';
 import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
 import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 
 /// Builds a one-page PDF for [invoice]. Needs a network fetch the first time
 /// the Cairo font is downloaded.
-Future<Uint8List> buildInvoicePdf(InvoiceModel invoice) async {
+Future<Uint8List> buildInvoicePdf(InvoiceModel invoice, ShopModel shop) async {
   final regular = await PdfGoogleFonts.cairoRegular();
   final medium = await PdfGoogleFonts.cairoMedium();
   final theme = pw.ThemeData.withFont(base: regular, bold: medium);
-  final item = invoiceFirstItem(invoice);
 
   final document = pw.Document();
   document.addPage(
@@ -34,29 +32,34 @@ Future<Uint8List> buildInvoicePdf(InvoiceModel invoice) async {
               style: pw.TextStyle(font: medium, fontSize: 22),
             ),
             pw.SizedBox(height: 4),
-            pw.Text(sampleShopName),
-            pw.Text(sampleShopPhone),
+            pw.Text(shop.name),
+            pw.Text(shop.phone),
             pw.SizedBox(height: 16),
             _fact(AppStrings.invoiceCustomerLabel, invoiceCustomerName(invoice)),
             _fact(AppStrings.invoiceDateLabel, formatInvoiceDate(invoice.issuedAt)),
             pw.SizedBox(height: 12),
             pw.Divider(),
-            pw.Text(
-              item?.description ?? '',
-              style: pw.TextStyle(font: medium, fontSize: 14),
-            ),
-            pw.SizedBox(height: 4),
-            pw.Text(
-              '${item?.quantity ?? ''} ${AppStrings.invoiceQuantityTimesPrice} '
-              '${formatUsdAmount(item?.unitPrice ?? invoice.total)}',
-            ),
-            pw.SizedBox(height: 12),
+            for (final item in invoice.items) ...[
+              pw.Text(
+                item.description,
+                style: pw.TextStyle(font: medium, fontSize: 14),
+              ),
+              pw.SizedBox(height: 4),
+              pw.Text(
+                '${item.quantity} ${AppStrings.invoiceQuantityTimesPrice} '
+                '${formatInvoiceAmount(invoice, item.unitPrice)}',
+              ),
+              pw.SizedBox(height: 8),
+            ],
             pw.Divider(),
             _fact(
               AppStrings.invoiceSumLabel,
-              formatUsdAmount(invoice.totalUsd ?? invoice.total),
+              formatInvoiceAmount(invoice, invoice.total),
             ),
-            _fact(AppStrings.invoiceCurrencyLabel, AppStrings.invoiceCurrencyUsd),
+            _fact(
+              AppStrings.invoiceCurrencyLabel,
+              invoiceCurrencyLabel(invoice.currency),
+            ),
             _fact(
               AppStrings.movementPaymentMethodLabel,
               invoicePaymentLabel(invoice.paymentMethod),

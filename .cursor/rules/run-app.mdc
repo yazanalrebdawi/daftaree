@@ -1,0 +1,23 @@
+---
+description: Do not run the app unless the user asks, or you ask first and they agree
+alwaysApply: true
+---
+
+# Run the app
+
+Do not run the app unless the user asks for it, or you ask the user first and they agree.
+
+This includes `flutter run`, launching on Chrome, Edge, Windows, Android, or any other device, and opening the app in a browser or emulator for your own checks.
+
+When the user agrees, still pass `--dart-define=DEVICE_PREVIEW=false` unless they asked for Device Preview.
+
+```text
+User: "link the home blocs"
+Change the code and run `flutter analyze`. Do not run the app.
+
+User: "run the app"
+Then run `flutter run --dart-define=DEVICE_PREVIEW=false`.
+
+User: "fix the login button"
+Change the code. Ask before running the app. Run it only if they agree.
+```

@@ -34,3 +34,30 @@ String expenseCategoryLabel(ExpenseCategory category) => switch (category) {
       ExpenseCategory.maintenance => AppStrings.expenseCategoryMaintenance,
       ExpenseCategory.other => AppStrings.expenseCategoryOther,
     };
+
+/// API keys for expense categories. The form names stay as the design labels.
+String expenseCategoryKey(ExpenseCategory category) => switch (category) {
+      ExpenseCategory.rent => 'rent',
+      ExpenseCategory.operations => 'operating',
+      ExpenseCategory.goods => 'purchases',
+      ExpenseCategory.wages => 'salaries',
+      ExpenseCategory.transport => 'transport',
+      ExpenseCategory.maintenance => 'maintenance',
+      ExpenseCategory.other => 'other',
+    };
+
+ExpenseCategory expenseCategoryFromKey(String? key) => switch (key) {
+      'operating' => ExpenseCategory.operations,
+      'purchases' => ExpenseCategory.goods,
+      'salaries' => ExpenseCategory.wages,
+      'rent' => ExpenseCategory.rent,
+      'transport' => ExpenseCategory.transport,
+      'maintenance' => ExpenseCategory.maintenance,
+      _ => ExpenseCategory.other,
+    };
+
+IncomeCategory incomeCategoryFromKey(String? key) => switch (key) {
+      'services' => IncomeCategory.services,
+      'other' => IncomeCategory.other,
+      _ => IncomeCategory.sales,
+    };

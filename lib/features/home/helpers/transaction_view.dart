@@ -6,6 +6,12 @@ import 'package:daftare/features/transactions/data/models/transaction_model.dart
 String transactionTitle(TransactionModel transaction) =>
     transaction.description?.trim() ?? '';
 
+String transactionOriginalSentence(TransactionModel transaction) {
+  final raw = transaction.rawInput?.trim() ?? '';
+  if (raw.isNotEmpty) return raw;
+  return transactionTitle(transaction);
+}
+
 String transactionCounterparty(TransactionModel transaction) {
   final customer = transaction.customer?.name.trim() ?? '';
   if (customer.isNotEmpty) return customer;

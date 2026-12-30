@@ -70,6 +70,7 @@ class SettingsLockedPhoneField extends StatelessWidget {
         const SizedBox(height: 8),
         IgnorePointer(
           child: TextFormField(
+            key: ValueKey(phone),
             initialValue: phone,
             readOnly: true,
             textDirection: TextDirection.ltr,

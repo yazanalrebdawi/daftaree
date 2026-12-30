@@ -1,4 +1,6 @@
+import 'package:decimal/decimal.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/features/reports/data/models/report_chart_point_model.dart';
 import 'package:daftare/features/reports/helpers/report_period.dart';
 
 /// Saturday that starts the week containing [date].
@@ -28,17 +30,19 @@ String reportRangeLabel(ReportPeriod period, DateTime anchor) {
       '${end.day} $endMonth ${end.year}';
 }
 
-/// True when [anchor] falls in the week or month of [now].
-bool isCurrentReportPeriod(
-  ReportPeriod period,
-  DateTime anchor,
-  DateTime now,
-) {
-  if (period == ReportPeriod.monthly) {
-    return anchor.year == now.year && anchor.month == now.month;
-  }
-  final start = startOfReportWeek(anchor);
-  final today = DateTime(now.year, now.month, now.day);
-  final end = start.add(const Duration(days: 6));
-  return !today.isBefore(start) && !today.isAfter(end);
+/// `Y-m-d` for `GET /reports/summary?date=`.
+String reportDateQuery(DateTime date) {
+  final year = date.year.toString().padLeft(4, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '$year-$month-$day';
 }
+
+DateTime reportDateOnly(DateTime date) =>
+    DateTime(date.year, date.month, date.day);
+
+/// True when every chart bar is zero income and zero expense.
+bool reportChartIsEmpty(List<ReportChartPointModel> chart) => chart.every(
+      (point) =>
+          point.incomeUsd == Decimal.zero && point.expenseUsd == Decimal.zero,
+    );

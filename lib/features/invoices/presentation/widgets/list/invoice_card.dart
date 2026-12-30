@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/invoices/data/models/invoice_model.dart';
+import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
 import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 
 class InvoiceCard extends StatelessWidget {
@@ -58,7 +58,7 @@ class InvoiceCard extends StatelessWidget {
           Text(
             '${invoiceFirstItem(invoice)?.quantity ?? ''} '
             '${AppStrings.invoiceQuantityTimesPrice} '
-            '${formatUsdAmount(invoiceFirstItem(invoice)?.unitPrice ?? invoice.total)}',
+            '${formatInvoiceAmount(invoice, invoiceFirstItem(invoice)?.unitPrice ?? invoice.total)}',
             style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
           ),
           const Divider(height: 24, color: AppColors.line),
@@ -70,7 +70,7 @@ class InvoiceCard extends StatelessWidget {
                 style: UI.typography.titleSmall,
               ),
               Text(
-                formatUsdAmount(invoice.totalUsd ?? invoice.total),
+                formatInvoiceAmount(invoice, invoice.total),
                 style: UI.typography.amount(const TextStyle(fontSize: 18)),
               ),
             ],
@@ -90,6 +90,10 @@ class InvoiceCard extends StatelessWidget {
     invoiceStatusCancelled => (
         label: AppStrings.invoiceVoided,
         color: AppColors.muted,
+      ),
+    invoiceStatusPartial => (
+        label: AppStrings.invoicePartial,
+        color: AppColors.accent,
       ),
     _ => (
         label: AppStrings.invoiceUnpaid,

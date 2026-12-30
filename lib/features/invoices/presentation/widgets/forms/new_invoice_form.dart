@@ -1,49 +1,47 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:daftare/core/app_manager/app_manager_bloc.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/di/service_locator.dart';
 import 'package:daftare/core/theme/ui.dart';
+import 'package:daftare/core/widgets/app_dropdown.dart';
 import 'package:daftare/core/widgets/app_text_field.dart';
-import 'package:daftare/core/widgets/ui_button.dart';
+import 'package:daftare/core/widgets/loading_button_bloc_builder.dart';
+import 'package:daftare/core/widgets/toast_notification.dart';
+import 'package:daftare/features/customers/presentation/bloc/customers_list/customers_list_bloc.dart';
+import 'package:daftare/features/customers/presentation/bloc/customers_list/customers_list_state.dart';
+import 'package:daftare/features/home/helpers/customer_lookup.dart';
 import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
 import 'package:daftare/features/invoices/helpers/invoice_view.dart';
+import 'package:daftare/features/invoices/invoices_enums.dart';
+import 'package:daftare/features/invoices/params/create_invoice_params.dart';
+import 'package:daftare/features/invoices/params/invoice_item_params.dart';
+import 'package:daftare/features/invoices/presentation/bloc/invoices_bloc.dart';
+import 'package:daftare/features/invoices/presentation/bloc/invoices_event.dart';
+import 'package:daftare/features/invoices/presentation/bloc/invoices_state.dart';
 
-/// Values collected by the add-invoice sheet.
-class NewInvoiceInput {
-  const NewInvoiceInput({
-    required this.customerName,
-    required this.itemDescription,
-    required this.quantity,
-    required this.unitPriceCents,
-    required this.paymentMethod,
-  });
+const _noCustomer = '';
 
-  final String customerName;
-  final String itemDescription;
-  final int quantity;
-  final int unitPriceCents;
-  final String paymentMethod;
-}
-
-/// Body of the add-invoice sheet.
+/// Body of the add-invoice sheet. Saving posts the invoice to the API.
 class NewInvoiceForm extends StatefulWidget {
-  const NewInvoiceForm({required this.onSubmit, super.key});
-
-  final ValueChanged<NewInvoiceInput> onSubmit;
+  const NewInvoiceForm({super.key});
 
   @override
   State<NewInvoiceForm> createState() => _NewInvoiceFormState();
 }
 
 class _NewInvoiceFormState extends State<NewInvoiceForm> {
-  final _customerController = TextEditingController();
   final _descriptionController = TextEditingController();
-  final _quantityController = TextEditingController();
+  final _quantityController = TextEditingController(text: '1');
   final _priceController = TextEditingController();
   final _descriptionFocus = FocusNode();
   final _quantityFocus = FocusNode();
   final _priceFocus = FocusNode();
 
+  var _customerName = _noCustomer;
   var _paymentMethod = invoicePaymentCash;
+  late var _currency = _defaultCurrency();
   String? _customerError;
   String? _descriptionError;
   String? _quantityError;
@@ -52,15 +50,15 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
   @override
   void initState() {
     super.initState();
-    _customerController.addListener(_clearCustomerError);
     _descriptionController.addListener(_clearDescriptionError);
     _quantityController.addListener(_clearQuantityError);
     _priceController.addListener(_clearPriceError);
   }
 
-  void _clearCustomerError() {
-    if (_customerError == null) return;
-    setState(() => _customerError = null);
+  String _defaultCurrency() {
+    final currency = di<AppManagerBloc>().state.user?.defaultCurrency;
+    if (currency != null && currency.toUpperCase() == 'USD') return 'USD';
+    return 'SYP';
   }
 
   void _clearDescriptionError() {
@@ -78,28 +76,29 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
     setState(() => _priceError = null);
   }
 
-  void _submit() {
-    final customer = _customerController.text.trim();
+  void _submit(List<String> customerNames) {
     final description = _descriptionController.text.trim();
-    final quantity = int.tryParse(_quantityController.text.trim());
-    final unitPriceCents = centsFromUsd(_priceController.text);
+    final quantity = _quantityController.text;
+    final unitPrice = _priceController.text;
+    final customers = context.read<CustomersListBloc>().state.customers;
+    final customerId = customerIdByName(customers, _customerName);
+    final credit = _paymentMethod == invoicePaymentCredit;
 
-    final customerError =
-        customer.isEmpty ? AppStrings.invoiceCustomerRequired : null;
+    final customerError = credit && customerId == null
+        ? AppStrings.invoiceCreditCustomerRequired
+        : null;
     final descriptionError =
         description.isEmpty ? AppStrings.invoiceDescriptionRequired : null;
-    final quantityError = quantity == null || quantity <= 0
-        ? AppStrings.invoiceQuantityInvalid
-        : null;
+    final quantityError = invoiceQuantityValid(quantity)
+        ? null
+        : AppStrings.invoiceQuantityInvalid;
     final priceError =
-        unitPriceCents == null ? AppStrings.invoicePriceInvalid : null;
+        invoicePriceValid(unitPrice) ? null : AppStrings.invoicePriceInvalid;
 
     if (customerError != null ||
         descriptionError != null ||
         quantityError != null ||
-        priceError != null ||
-        quantity == null ||
-        unitPriceCents == null) {
+        priceError != null) {
       setState(() {
         _customerError = customerError;
         _descriptionError = descriptionError;
@@ -109,16 +108,22 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
       return;
     }
 
-    widget.onSubmit(
-      NewInvoiceInput(
-        customerName: customer,
-        itemDescription: description,
-        quantity: quantity,
-        unitPriceCents: unitPriceCents,
-        paymentMethod: _paymentMethod,
-      ),
-    );
-    Navigator.of(context).pop();
+    context.read<InvoicesBloc>().add(
+          InvoiceCreateRequested(
+            CreateInvoiceParams(
+              paymentMethod: _paymentMethod,
+              currency: _currency,
+              customerId: customerId,
+              items: [
+                InvoiceItemParams(
+                  description: description,
+                  quantity: normalizeInvoiceNumber(quantity),
+                  unitPrice: normalizeInvoiceNumber(unitPrice),
+                ),
+              ],
+            ),
+          ),
+        );
   }
 
   @override
@@ -127,100 +132,177 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
         MediaQuery.viewInsetsOf(context).bottom -
         180;
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: available),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(
-              label: AppStrings.invoiceCustomerLabel,
-              controller: _customerController,
-              textInputAction: TextInputAction.next,
-              onSubmitted: (_) => _descriptionFocus.requestFocus(),
-              errorText: _customerError,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: AppStrings.invoiceDescriptionLabel,
-              controller: _descriptionController,
-              focusNode: _descriptionFocus,
-              textInputAction: TextInputAction.next,
-              onSubmitted: (_) => _quantityFocus.requestFocus(),
-              errorText: _descriptionError,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: AppStrings.invoiceQuantityLabel,
-              hint: AppStrings.invoiceQuantityHint,
-              controller: _quantityController,
-              focusNode: _quantityFocus,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.next,
-              onSubmitted: (_) => _priceFocus.requestFocus(),
-              errorText: _quantityError,
-            ),
-            const SizedBox(height: 16),
-            AppTextField(
-              label: AppStrings.invoiceUnitPriceLabel,
-              hint: AppStrings.invoicePriceHint,
-              controller: _priceController,
-              focusNode: _priceFocus,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+    return BlocConsumer<InvoicesBloc, InvoicesState>(
+      listenWhen: (previous, current) {
+        final created = current.success == InvoicesSuccess.created &&
+            previous.success != current.success;
+        final failed = current.errorMessage != null &&
+            current.errorMessage != previous.errorMessage &&
+            previous.isCreating;
+        return created || failed;
+      },
+      listener: (context, state) {
+        if (state.success == InvoicesSuccess.created) {
+          Navigator.of(context).pop();
+          return;
+        }
+        final message = state.errorMessage;
+        if (message == null || message.isEmpty) return;
+        ToastificationUtil.error(message);
+      },
+      builder: (context, invoiceState) {
+        return BlocBuilder<CustomersListBloc, CustomersListState>(
+          buildWhen: (previous, current) =>
+              previous.customers != current.customers,
+          builder: (context, customersState) {
+            final names = [
+              _noCustomer,
+              ...customerNames(customersState.customers),
+            ];
+            return ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: available),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppDropdown<String>(
+                      label: AppStrings.invoiceCustomerLabel,
+                      items: names,
+                      value: names.contains(_customerName)
+                          ? _customerName
+                          : _noCustomer,
+                      itemLabel: (name) => name.isEmpty
+                          ? AppStrings.invoiceCustomerOptional
+                          : name,
+                      onChanged: (name) {
+                        if (name == null) return;
+                        setState(() {
+                          _customerName = name;
+                          _customerError = null;
+                        });
+                      },
+                    ),
+                    if (_customerError != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        _customerError!,
+                        style: UI.typography.bodySmall.copyWith(
+                          color: AppColors.accent,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: AppStrings.invoiceDescriptionLabel,
+                      controller: _descriptionController,
+                      focusNode: _descriptionFocus,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _quantityFocus.requestFocus(),
+                      errorText: _descriptionError,
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: AppStrings.invoiceQuantityLabel,
+                      hint: AppStrings.invoiceQuantityHint,
+                      controller: _quantityController,
+                      focusNode: _quantityFocus,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _priceFocus.requestFocus(),
+                      errorText: _quantityError,
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      label: AppStrings.invoiceUnitPriceLabel,
+                      hint: AppStrings.invoicePriceHint,
+                      controller: _priceController,
+                      focusNode: _priceFocus,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submit(names),
+                      errorText: _priceError,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      AppStrings.invoiceCurrencyLabel,
+                      style: UI.typography.labelLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _PayOption(
+                            label: AppStrings.currencyUsd,
+                            selected: _currency == 'USD',
+                            onTap: () => setState(() => _currency = 'USD'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _PayOption(
+                            label: AppStrings.currencySyp,
+                            selected: _currency == 'SYP',
+                            onTap: () => setState(() => _currency = 'SYP'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      AppStrings.movementPaymentMethodLabel,
+                      style: UI.typography.labelLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _PayOption(
+                            label: AppStrings.movementPayCash,
+                            selected: _paymentMethod == invoicePaymentCash,
+                            onTap: () => setState(
+                              () => _paymentMethod = invoicePaymentCash,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _PayOption(
+                            label: AppStrings.movementPayCredit,
+                            selected: _paymentMethod == invoicePaymentCredit,
+                            onTap: () => setState(
+                              () => _paymentMethod = invoicePaymentCredit,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    LoadingButtonBlocBuilder<InvoicesBloc, InvoicesState>(
+                      isLoadingFromState: (state) => state.isCreating,
+                      label: AppStrings.invoiceIssue,
+                      onPressed: invoiceState.isCreating
+                          ? null
+                          : () => _submit(names),
+                    ),
+                  ],
+                ),
               ),
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              errorText: _priceError,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              AppStrings.movementPaymentMethodLabel,
-              style: UI.typography.labelLarge,
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _PayOption(
-                    label: AppStrings.movementPayCash,
-                    selected: _paymentMethod == invoicePaymentCash,
-                    onTap: () => setState(
-                      () => _paymentMethod = invoicePaymentCash,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _PayOption(
-                    label: AppStrings.movementPayCredit,
-                    selected: _paymentMethod == invoicePaymentCredit,
-                    onTap: () => setState(
-                      () => _paymentMethod = invoicePaymentCredit,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            UIButton.primary(
-              label: AppStrings.invoiceIssue,
-              expanded: true,
-              onPressed: _submit,
-            ),
-          ],
-        ),
-      ),
+            );
+          },
+        );
+      },
     );
   }
 
   @override
   void dispose() {
-    _customerController.removeListener(_clearCustomerError);
     _descriptionController.removeListener(_clearDescriptionError);
     _quantityController.removeListener(_clearQuantityError);
     _priceController.removeListener(_clearPriceError);
-    _customerController.dispose();
     _descriptionController.dispose();
     _quantityController.dispose();
     _priceController.dispose();

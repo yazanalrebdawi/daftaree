@@ -6,18 +6,24 @@ import 'package:daftare/features/transactions/data/models/transaction_model.dart
 class MovementListFilter {
   const MovementListFilter({
     this.type,
+    this.customerId,
     this.customer,
     this.from,
     this.to,
   });
 
   final MovementType? type;
+  final int? customerId;
   final String? customer;
   final DateTime? from;
   final DateTime? to;
 
   bool get isActive =>
-      type != null || customer != null || from != null || to != null;
+      type != null ||
+      customerId != null ||
+      customer != null ||
+      from != null ||
+      to != null;
 }
 
 class MovementDayGroup {
@@ -64,11 +70,8 @@ List<MovementDayGroup> groupMovementsByDay(List<TransactionModel> movements) {
   final byDay = <DateTime, List<TransactionModel>>{};
   final order = <DateTime>[];
   for (final movement in movements) {
-    final day = DateTime(
-      movement.occurredAt.year,
-      movement.occurredAt.month,
-      movement.occurredAt.day,
-    );
+    final local = movement.occurredAt.toLocal();
+    final day = DateTime(local.year, local.month, local.day);
     final bucket = byDay[day];
     if (bucket == null) {
       byDay[day] = [movement];
@@ -88,15 +91,16 @@ bool _matches(TransactionModel movement, MovementListFilter filter) {
       movementTypeFromCode(movement.type) != filter.type) {
     return false;
   }
+  if (filter.customerId != null &&
+      movement.customer?.id != filter.customerId) {
+    return false;
+  }
   if (filter.customer != null &&
       transactionCounterparty(movement) != filter.customer) {
     return false;
   }
-  final day = DateTime(
-    movement.occurredAt.year,
-    movement.occurredAt.month,
-    movement.occurredAt.day,
-  );
+  final local = movement.occurredAt.toLocal();
+  final day = DateTime(local.year, local.month, local.day);
   final from = _dateOnly(filter.from);
   final to = _dateOnly(filter.to);
   if (from != null && day.isBefore(from)) return false;
@@ -107,4 +111,10 @@ bool _matches(TransactionModel movement, MovementListFilter filter) {
 DateTime? _dateOnly(DateTime? date) {
   if (date == null) return null;
   return DateTime(date.year, date.month, date.day);
+}
+
+String movementFilterDate(DateTime date) {
+  final month = date.month.toString().padLeft(2, '0');
+  final day = date.day.toString().padLeft(2, '0');
+  return '${date.year}-$month-$day';
 }

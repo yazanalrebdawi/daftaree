@@ -1,0 +1,1 @@
+enum AuthSuccess { loggedIn, registered }

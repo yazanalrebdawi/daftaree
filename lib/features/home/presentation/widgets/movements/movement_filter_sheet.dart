@@ -5,6 +5,8 @@ import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
 import 'package:daftare/core/widgets/app_input.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
+import 'package:daftare/features/customers/data/models/customer_model.dart';
+import 'package:daftare/features/home/helpers/customer_lookup.dart';
 import 'package:daftare/features/home/helpers/movement_choices.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 import 'package:daftare/features/home/helpers/movement_list_filter.dart';
@@ -12,7 +14,7 @@ import 'package:daftare/features/home/helpers/movement_list_filter.dart';
 void showMovementFilterSheet(
   BuildContext context, {
   required MovementListFilter filter,
-  required List<String> customers,
+  required List<CustomerModel> customers,
   required ValueChanged<MovementListFilter> onApply,
 }) {
   AppBottomSheet.show(
@@ -36,7 +38,7 @@ class MovementFilterForm extends StatefulWidget {
   });
 
   final MovementListFilter filter;
-  final List<String> customers;
+  final List<CustomerModel> customers;
   final ValueChanged<MovementListFilter> onApply;
 
   @override
@@ -67,7 +69,8 @@ class _MovementFilterFormState extends State<MovementFilterForm> {
         180;
     final customerItems = [
       AppStrings.movementFilterAll,
-      ...widget.customers.where((name) => name != AppStrings.movementFilterAll),
+      ...customerNames(widget.customers)
+          .where((name) => name != AppStrings.movementFilterAll),
     ];
     final customerValue =
         customerItems.contains(_customer) ? _customer : AppStrings.movementFilterAll;
@@ -170,11 +173,13 @@ class _MovementFilterFormState extends State<MovementFilterForm> {
       from = to;
       to = swapped;
     }
+    final selectedName =
+        _customer == AppStrings.movementFilterAll ? null : _customer;
     widget.onApply(
       MovementListFilter(
         type: _movementType(_type),
-        customer:
-            _customer == AppStrings.movementFilterAll ? null : _customer,
+        customer: selectedName,
+        customerId: customerIdByName(widget.customers, selectedName ?? ''),
         from: from,
         to: to,
       ),

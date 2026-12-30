@@ -15,10 +15,10 @@ String? jsonStringOrNull(Object? value) => value as String?;
 
 bool jsonBool(Object? value) => value as bool;
 
-DateTime jsonDate(Object? value) => DateTime.parse(value as String);
+DateTime jsonDate(Object? value) => DateTime.parse(value as String).toLocal();
 
 DateTime? jsonDateOrNull(Object? value) =>
-    value == null ? null : DateTime.parse(value as String);
+    value == null ? null : DateTime.parse(value as String).toLocal();
 
 Decimal jsonDecimal(Object? value) => Decimal.parse(value.toString());
 

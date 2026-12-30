@@ -21,3 +21,6 @@ InvoiceItemModel? invoiceFirstItem(InvoiceModel invoice) =>
 
 Decimal invoiceRemainingUsd(InvoiceModel invoice) =>
     invoice.remainingUsd ?? Decimal.zero;
+
+bool invoiceIsSyp(InvoiceModel invoice) =>
+    invoice.currency.toUpperCase() == 'SYP';

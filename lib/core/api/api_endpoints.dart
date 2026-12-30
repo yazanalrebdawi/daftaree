@@ -15,6 +15,7 @@ class ApiEndpoints {
 
   // Customers
   static const String customers = 'customers';
+  static const String customersSearch = 'customers/search';
   static String customerById(int id) => 'customers/$id';
 
   // Transactions

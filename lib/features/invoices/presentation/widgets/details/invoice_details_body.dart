@@ -3,9 +3,8 @@ import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/data/datasources/sample_movement_data.dart';
-import 'package:daftare/features/invoices/data/datasources/sample_invoice_data.dart';
 import 'package:daftare/features/invoices/data/models/invoice_model.dart';
+import 'package:daftare/features/invoices/data/models/shop_model.dart';
 import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
 import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 import 'package:daftare/features/invoices/presentation/widgets/details/invoice_details_header.dart';
@@ -16,12 +15,14 @@ import 'package:daftare/features/invoices/presentation/widgets/share/invoice_sha
 class InvoiceDetailsBody extends StatelessWidget {
   const InvoiceDetailsBody({
     required this.invoice,
+    required this.shop,
     required this.onBack,
     required this.onCancel,
     super.key,
   });
 
   final InvoiceModel invoice;
+  final ShopModel shop;
   final VoidCallback onBack;
   final VoidCallback onCancel;
 
@@ -42,18 +43,19 @@ class InvoiceDetailsBody extends StatelessWidget {
           InvoiceVoidBanner(voidedAt: voidedAt),
         ],
         const SizedBox(height: 16),
-        _InvoiceDocument(invoice: invoice),
+        _InvoiceDocument(invoice: invoice, shop: shop),
         const SizedBox(height: 16),
-        InvoiceShareButtons(invoice: invoice),
+        InvoiceShareButtons(invoice: invoice, shop: shop),
       ],
     );
   }
 }
 
 class _InvoiceDocument extends StatelessWidget {
-  const _InvoiceDocument({required this.invoice});
+  const _InvoiceDocument({required this.invoice, required this.shop});
 
   final InvoiceModel invoice;
+  final ShopModel shop;
 
   @override
   Widget build(BuildContext context) {
@@ -67,10 +69,10 @@ class _InvoiceDocument extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(sampleShopName, style: UI.typography.titleMedium),
+          Text(shop.name, style: UI.typography.titleMedium),
           const SizedBox(height: 2),
           Text(
-            sampleShopPhone,
+            shop.phone,
             textDirection: TextDirection.ltr,
             style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
           ),
@@ -86,9 +88,9 @@ class _InvoiceDocument extends StatelessWidget {
           const Divider(height: 24, color: AppColors.line),
           _TotalRow(invoice: invoice),
           const Divider(height: 24, color: AppColors.line),
-          const _FactRow(
+          _FactRow(
             label: AppStrings.invoiceCurrencyLabel,
-            value: AppStrings.invoiceCurrencyUsd,
+            value: invoiceCurrencyLabel(invoice.currency),
           ),
           const SizedBox(height: 8),
           _FactRow(
@@ -186,8 +188,8 @@ class _LineRow extends StatelessWidget {
     return _LineCells(
       description: item.description,
       quantity: item.quantity.toString(),
-      unitPrice: formatUsdAmount(item.unitPrice),
-      total: formatUsdAmount(item.lineTotal),
+      unitPrice: formatInvoiceAmount(invoice, item.unitPrice),
+      total: formatInvoiceAmount(invoice, item.lineTotal),
     );
   }
 }
@@ -262,7 +264,7 @@ class _TotalRow extends StatelessWidget {
           children: [
             Text(AppStrings.invoiceSumLabel, style: UI.typography.titleSmall),
             Text(
-              formatUsdAmount(invoice.totalUsd ?? invoice.total),
+              formatInvoiceAmount(invoice, invoice.total),
               textDirection: TextDirection.ltr,
               style: UI.typography.amount(const TextStyle(fontSize: 22)),
             ),
@@ -359,6 +361,10 @@ Color _remainingColor(InvoiceModel invoice) {
     invoiceStatusCancelled => (
         background: AppColors.paper,
         foreground: AppColors.muted,
+      ),
+    invoiceStatusPartial => (
+        background: AppColors.accentTint,
+        foreground: AppColors.accent,
       ),
     _ => (
         background: AppColors.accentTint,

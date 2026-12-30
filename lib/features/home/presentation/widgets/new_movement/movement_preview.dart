@@ -5,11 +5,13 @@ import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
 import 'package:daftare/core/widgets/app_input.dart';
+import 'package:daftare/core/widgets/ui_button.dart';
+import 'package:daftare/features/home/helpers/movement_amount.dart';
 import 'package:daftare/features/home/helpers/movement_choices.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_choice.dart';
 import 'package:daftare/features/home/presentation/widgets/new_movement/movement_type_selector.dart';
-import 'package:daftare/features/home/presentation/widgets/new_movement/new_movement_choices.dart';
+import 'package:daftare/features/transactions/data/models/category_model.dart';
 
 /// The review card under the note. Its body follows the selected type.
 class MovementPreview extends StatelessWidget {
@@ -22,15 +24,16 @@ class MovementPreview extends StatelessWidget {
     required this.onCurrencyChanged,
     required this.paymentMethod,
     required this.onPaymentMethodChanged,
-    required this.incomeCategory,
-    required this.onIncomeCategoryChanged,
-    required this.expenseCategory,
-    required this.onExpenseCategoryChanged,
+    required this.categories,
+    required this.categoryKey,
+    required this.onCategoryChanged,
     required this.customers,
     required this.customerName,
     required this.onCustomerChanged,
     required this.date,
     required this.onPickDate,
+    this.customerHint,
+    this.onAddCustomer,
     super.key,
   });
 
@@ -42,15 +45,16 @@ class MovementPreview extends StatelessWidget {
   final ValueChanged<MovementCurrency> onCurrencyChanged;
   final PaymentMethod paymentMethod;
   final ValueChanged<PaymentMethod> onPaymentMethodChanged;
-  final IncomeCategory incomeCategory;
-  final ValueChanged<IncomeCategory> onIncomeCategoryChanged;
-  final ExpenseCategory expenseCategory;
-  final ValueChanged<ExpenseCategory> onExpenseCategoryChanged;
+  final List<CategoryModel> categories;
+  final String? categoryKey;
+  final ValueChanged<String> onCategoryChanged;
   final List<String> customers;
   final String customerName;
   final ValueChanged<String> onCustomerChanged;
   final DateTime date;
   final VoidCallback onPickDate;
+  final String? customerHint;
+  final VoidCallback? onAddCustomer;
 
   @override
   Widget build(BuildContext context) {
@@ -82,23 +86,27 @@ class MovementPreview extends StatelessWidget {
               onChanged: onPaymentMethodChanged,
             ),
             const SizedBox(height: 16),
-            _IncomeCategories(
-              category: incomeCategory,
-              onChanged: onIncomeCategoryChanged,
+            _CategoryChoices(
+              categories: categories,
+              categoryKey: categoryKey,
+              onChanged: onCategoryChanged,
             ),
             const SizedBox(height: 16),
             _CustomerDropdown(
               customers: customers,
               customerName: customerName,
               onChanged: onCustomerChanged,
+              hint: customerHint,
+              onAddCustomer: onAddCustomer,
             ),
             const SizedBox(height: 12),
             _MovementDateField(date: date, onPick: onPickDate),
           ] else if (type == MovementType.expense) ...[
             const SizedBox(height: 16),
-            _ExpenseCategories(
-              category: expenseCategory,
-              onChanged: onExpenseCategoryChanged,
+            _CategoryChoices(
+              categories: categories,
+              categoryKey: categoryKey,
+              onChanged: onCategoryChanged,
             ),
             const SizedBox(height: 16),
             const _ExpenseNote(),
@@ -110,6 +118,8 @@ class MovementPreview extends StatelessWidget {
               customers: customers,
               customerName: customerName,
               onChanged: onCustomerChanged,
+              hint: customerHint,
+              onAddCustomer: onAddCustomer,
             ),
             const SizedBox(height: 12),
             _MovementDateField(date: date, onPick: onPickDate),
@@ -251,14 +261,16 @@ class _PaymentMethodSection extends StatelessWidget {
   }
 }
 
-class _IncomeCategories extends StatelessWidget {
-  const _IncomeCategories({
-    required this.category,
+class _CategoryChoices extends StatelessWidget {
+  const _CategoryChoices({
+    required this.categories,
+    required this.categoryKey,
     required this.onChanged,
   });
 
-  final IncomeCategory category;
-  final ValueChanged<IncomeCategory> onChanged;
+  final List<CategoryModel> categories;
+  final String? categoryKey;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -274,49 +286,12 @@ class _IncomeCategories extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final item in IncomeCategory.values)
+            for (final item in categories)
               MovementChoice(
-                label: incomeCategoryLabel(item),
-                selected: item == category,
+                label: item.label,
+                selected: item.key == categoryKey,
                 filled: true,
-                onTap: () => onChanged(item),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _ExpenseCategories extends StatelessWidget {
-  const _ExpenseCategories({
-    required this.category,
-    required this.onChanged,
-  });
-
-  final ExpenseCategory category;
-  final ValueChanged<ExpenseCategory> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppStrings.movementCategoryLabel,
-          style: UI.typography.labelMedium.copyWith(color: AppColors.muted),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final item in ExpenseCategory.values)
-              MovementChoice(
-                label: expenseCategoryLabel(item),
-                selected: item == category,
-                filled: true,
-                onTap: () => onChanged(item),
+                onTap: () => onChanged(item.key),
               ),
           ],
         ),
@@ -330,23 +305,47 @@ class _CustomerDropdown extends StatelessWidget {
     required this.customers,
     required this.customerName,
     required this.onChanged,
+    this.hint,
+    this.onAddCustomer,
   });
 
   final List<String> customers;
   final String customerName;
   final ValueChanged<String> onChanged;
+  final String? hint;
+  final VoidCallback? onAddCustomer;
 
   @override
   Widget build(BuildContext context) {
-    return AppDropdown<String>(
-      label: AppStrings.movementCustomerLabel,
-      items: customers,
-      value: customers.contains(customerName) ? customerName : null,
-      itemLabel: (name) => name,
-      onChanged: (name) {
-        if (name == null) return;
-        onChanged(name);
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppDropdown<String>(
+          label: AppStrings.movementCustomerLabel,
+          items: customers,
+          value: customers.contains(customerName) ? customerName : null,
+          itemLabel: (name) => name,
+          onChanged: (name) {
+            if (name == null) return;
+            onChanged(name);
+          },
+        ),
+        if (hint != null && hint!.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            hint!,
+            style: UI.typography.bodySmall.copyWith(color: AppColors.muted),
+          ),
+        ],
+        if (onAddCustomer != null) ...[
+          const SizedBox(height: 8),
+          UIButton.outlined(
+            label: AppStrings.addCustomer,
+            expanded: true,
+            onPressed: onAddCustomer,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -413,7 +412,7 @@ class _MovementDateField extends StatelessWidget {
 }
 
 String _previewAmount(String raw, MovementCurrency currency) {
-  final cents = centsFromAmount(raw);
+  final cents = hundredthsFromAmount(raw);
   if (cents == null) {
     return currency == MovementCurrency.usd
         ? r'$0.00'
@@ -423,12 +422,4 @@ String _previewAmount(String raw, MovementCurrency currency) {
 
   final whole = cents ~/ 100;
   return '$whole ${AppStrings.sypShort}';
-}
-
-/// Parses a typed amount into cents. Returns null when it is missing or not positive.
-int? centsFromAmount(String raw) {
-  final normalized = raw.trim().replaceAll(',', '.');
-  final value = double.tryParse(normalized);
-  if (value == null || value <= 0) return null;
-  return (value * 100).round();
 }

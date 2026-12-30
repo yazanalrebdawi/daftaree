@@ -2,11 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/pagination/app_pagination_loading.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
+import 'package:daftare/core/widgets/toast_notification.dart';
 import 'package:daftare/core/widgets/ui_button.dart';
+import 'package:daftare/features/customers/presentation/bloc/customers_list/customers_list_bloc.dart';
+import 'package:daftare/features/customers/presentation/bloc/customers_list/customers_list_event.dart';
+import 'package:daftare/features/home/presentation/bloc/dashboard/dashboard_bloc.dart';
+import 'package:daftare/features/home/presentation/bloc/dashboard/dashboard_event.dart';
+import 'package:daftare/features/home/presentation/bloc/movements/movements_bloc.dart';
+import 'package:daftare/features/home/presentation/bloc/movements/movements_event.dart';
 import 'package:daftare/features/invoices/data/models/invoice_model.dart';
-import 'package:daftare/features/invoices/helpers/invoice_view.dart';
+import 'package:daftare/features/invoices/invoices_enums.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_bloc.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_event.dart';
 import 'package:daftare/features/invoices/presentation/bloc/invoices_state.dart';
@@ -16,54 +24,188 @@ import 'package:daftare/features/invoices/presentation/widgets/list/invoice_card
 import 'package:daftare/features/invoices/presentation/widgets/list/invoice_filter_chips.dart';
 import 'package:daftare/features/invoices/presentation/widgets/list/invoice_share_section.dart';
 import 'package:daftare/features/invoices/presentation/widgets/list/invoices_empty_state.dart';
+import 'package:daftare/features/invoices/presentation/widgets/shared/invoices_load_error.dart';
 
-class InvoicesPage extends StatelessWidget {
+class InvoicesPage extends StatefulWidget {
   const InvoicesPage({super.key});
 
   @override
+  State<InvoicesPage> createState() => _InvoicesPageState();
+}
+
+class _InvoicesPageState extends State<InvoicesPage> {
+  final _scrollController = ScrollController();
+  String? _shownError;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    final fillsViewport = position.maxScrollExtent > 0;
+    if (fillsViewport && position.pixels < position.maxScrollExtent * 0.9) {
+      return;
+    }
+    context.read<InvoicesBloc>().add(const InvoicesLoadMoreRequested());
+  }
+
+  void _loadMoreIfNeeded() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onScroll();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocBuilder<InvoicesBloc, InvoicesState>(
+    return BlocConsumer<InvoicesBloc, InvoicesState>(
+      listenWhen: (previous, current) {
+        final failed = current.errorMessage != null &&
+            current.errorMessage != previous.errorMessage &&
+            current.hasLoaded &&
+            !previous.isCreating;
+        final created = current.success == InvoicesSuccess.created &&
+            previous.success != current.success;
+        final cancelled = current.success == InvoicesSuccess.cancelled &&
+            previous.success != current.success;
+        final pageChanged = current.invoices != previous.invoices ||
+            current.hasMore != previous.hasMore ||
+            current.isLoadingMore != previous.isLoadingMore;
+        return failed || created || cancelled || pageChanged;
+      },
+      listener: (context, state) {
+        final message = state.errorMessage;
+        if (message != null &&
+            message.isNotEmpty &&
+            message != _shownError) {
+          _shownError = message;
+          ToastificationUtil.error(message);
+        }
+        if (message == null) _shownError = null;
+        if (state.success == InvoicesSuccess.created ||
+            state.success == InvoicesSuccess.cancelled) {
+          _refreshBooks(context);
+        }
+        if (state.success == InvoicesSuccess.created &&
+            state.createdInvoiceId != null) {
+          final invoiceId = state.createdInvoiceId!;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!context.mounted) return;
+            openInvoiceDetails(context, invoiceId);
+          });
+        }
+        if (state.hasMore &&
+            !state.isLoadingMore &&
+            state.errorMessage == null) {
+          _loadMoreIfNeeded();
+        }
+      },
       builder: (context, state) {
-        return _InvoicesContent(invoices: state.invoices);
+        return InvoicesListContent(
+          state: state,
+          scrollController: _scrollController,
+          onFilterChanged: (filter) => context
+              .read<InvoicesBloc>()
+              .add(InvoicesFilterChanged(filter)),
+          onRetry: () => context
+              .read<InvoicesBloc>()
+              .add(const InvoicesRetryRequested()),
+          onAdd: () => _openNewInvoice(context),
+          onInvoiceTap: (invoice) => openInvoiceDetails(context, invoice.id),
+        );
       },
     );
   }
-}
 
-class _InvoicesContent extends StatefulWidget {
-  const _InvoicesContent({required this.invoices});
+  void _refreshBooks(BuildContext context) {
+    context.read<DashboardBloc>().add(const DashboardRefreshed());
+    context.read<MovementsBloc>().add(const MovementsRefreshed());
+    context.read<CustomersListBloc>().add(const CustomersRefreshed());
+  }
 
-  final List<InvoiceModel> invoices;
+  void _openNewInvoice(BuildContext context) {
+    final invoicesBloc = context.read<InvoicesBloc>();
+    final customersBloc = context.read<CustomersListBloc>();
+    AppBottomSheet.show(
+      context,
+      title: AppStrings.newInvoiceTitle,
+      subtitle: AppStrings.newInvoiceSubtitle,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: invoicesBloc),
+          BlocProvider.value(value: customersBloc),
+        ],
+        child: const NewInvoiceForm(),
+      ),
+    );
+  }
 
   @override
-  State<_InvoicesContent> createState() => _InvoicesContentState();
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
 }
 
-class _InvoicesContentState extends State<_InvoicesContent> {
-  var _filter = InvoiceListFilter.all;
+class InvoicesListContent extends StatelessWidget {
+  const InvoicesListContent({
+    required this.state,
+    required this.scrollController,
+    required this.onFilterChanged,
+    required this.onRetry,
+    required this.onAdd,
+    required this.onInvoiceTap,
+    super.key,
+  });
+
+  final InvoicesState state;
+  final ScrollController scrollController;
+  final ValueChanged<InvoiceListFilter> onFilterChanged;
+  final VoidCallback onRetry;
+  final VoidCallback onAdd;
+  final ValueChanged<InvoiceModel> onInvoiceTap;
 
   @override
   Widget build(BuildContext context) {
-    final invoices = widget.invoices;
-    final visible = _visible(invoices);
+    final summary = state.summary;
+    final shopHasInvoices = (summary?.invoicesCount ?? 0) > 0;
+    final noInvoices =
+        state.hasLoaded && !shopHasInvoices && state.filter == InvoiceListFilter.all;
 
     return SafeArea(
       bottom: false,
       child: ListView(
+        controller: scrollController,
         padding: const EdgeInsets.all(AppSizes.pageGutter),
         children: [
-          _InvoicesHeader(onAdd: () => _openNewInvoice(context)),
+          _InvoicesHeader(onAdd: onAdd),
           const SizedBox(height: 24),
-          if (invoices.isEmpty)
-            InvoicesEmptyState(onAdd: () => _openNewInvoice(context))
+          if (state.isLoading && !state.hasLoaded)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 48),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (!state.hasLoaded && state.errorMessage != null)
+            InvoicesLoadError(
+              message: state.errorMessage!,
+              onRetry: onRetry,
+            )
+          else if (noInvoices)
+            InvoicesEmptyState(onAdd: onAdd)
           else ...[
             InvoiceFilterChips(
-              filter: _filter,
-              invoices: invoices,
-              onChanged: (filter) => setState(() => _filter = filter),
+              filter: state.filter,
+              summary: summary,
+              onChanged: onFilterChanged,
             ),
             const SizedBox(height: 12),
-            if (visible.isEmpty)
+            if (state.hasLoaded && state.invoices.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text(
@@ -75,55 +217,17 @@ class _InvoicesContentState extends State<_InvoicesContent> {
                 ),
               )
             else
-              for (final invoice in visible) ...[
+              for (final invoice in state.invoices) ...[
                 GestureDetector(
-                  onTap: () => openInvoiceDetails(context, invoice.number),
+                  onTap: () => onInvoiceTap(invoice),
                   child: InvoiceCard(invoice: invoice),
                 ),
                 const SizedBox(height: 24),
                 InvoiceShareSection(invoice: invoice),
               ],
+            if (state.isLoadingMore) const AppPaginationLoading(),
           ],
         ],
-      ),
-    );
-  }
-
-  List<InvoiceModel> _visible(List<InvoiceModel> invoices) {
-    return switch (_filter) {
-      InvoiceListFilter.all => invoices,
-      InvoiceListFilter.paid => [
-          for (final invoice in invoices)
-            if (invoice.status == invoiceStatusPaid) invoice,
-        ],
-      InvoiceListFilter.unpaid => [
-          for (final invoice in invoices)
-            if (invoice.status == invoiceStatusUnpaid ||
-                invoice.status == invoiceStatusPartial)
-              invoice,
-        ],
-      InvoiceListFilter.voided => [
-          for (final invoice in invoices)
-            if (invoice.status == invoiceStatusCancelled) invoice,
-        ],
-    };
-  }
-
-  void _openNewInvoice(BuildContext context) {
-    AppBottomSheet.show(
-      context,
-      title: AppStrings.newInvoiceTitle,
-      subtitle: AppStrings.newInvoiceSubtitle,
-      child: NewInvoiceForm(
-        onSubmit: (input) => context.read<InvoicesBloc>().add(
-              InvoiceAddRequested(
-                customerName: input.customerName,
-                itemDescription: input.itemDescription,
-                quantity: input.quantity,
-                unitPriceCents: input.unitPriceCents,
-                paymentMethod: input.paymentMethod,
-              ),
-            ),
       ),
     );
   }

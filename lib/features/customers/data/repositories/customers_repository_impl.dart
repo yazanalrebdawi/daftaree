@@ -5,9 +5,11 @@ import 'package:daftare/core/network/models/message_model.dart';
 import 'package:daftare/features/customers/data/datasources/customers_remote_data_source.dart';
 import 'package:daftare/features/customers/data/models/customer_response_model.dart';
 import 'package:daftare/features/customers/data/models/customers_page_model.dart';
+import 'package:daftare/features/customers/data/models/customers_search_page_model.dart';
 import 'package:daftare/features/customers/domain/repositories/customers_repository.dart';
 import 'package:daftare/features/customers/params/customer_write_params.dart';
 import 'package:daftare/features/customers/params/customers_list_params.dart';
+import 'package:daftare/features/customers/params/customers_search_params.dart';
 
 class CustomersRepositoryImpl implements CustomersRepository {
   CustomersRepositoryImpl({required this.remoteDataSource});
@@ -19,6 +21,13 @@ class CustomersRepositoryImpl implements CustomersRepository {
     CustomersListParams params,
   ) {
     return guardRepositoryCall(() => remoteDataSource.getCustomers(params));
+  }
+
+  @override
+  Future<Either<Failure, CustomersSearchPageModel>> searchCustomers(
+    CustomersSearchParams params,
+  ) {
+    return guardRepositoryCall(() => remoteDataSource.searchCustomers(params));
   }
 
   @override

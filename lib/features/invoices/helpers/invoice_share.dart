@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/features/invoices/data/models/invoice_model.dart';
+import 'package:daftare/features/invoices/data/models/shop_model.dart';
 import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
 import 'package:daftare/features/invoices/helpers/invoice_pdf.dart';
 import 'package:daftare/features/invoices/helpers/invoice_view.dart';
@@ -22,8 +23,8 @@ String invoiceShareText(InvoiceModel invoice) {
     '${AppStrings.invoiceDateLabel}: ${formatInvoiceDate(invoice.issuedAt)}',
     item?.description ?? '',
     '${item?.quantity ?? ''} ${AppStrings.invoiceQuantityTimesPrice} '
-        '${formatUsdAmount(item?.unitPrice ?? invoice.total)}',
-    '${AppStrings.invoiceSumLabel}: ${formatUsdAmount(invoice.totalUsd ?? invoice.total)}',
+        '${formatInvoiceAmount(invoice, item?.unitPrice ?? invoice.total)}',
+    '${AppStrings.invoiceSumLabel}: ${formatInvoiceAmount(invoice, invoice.total)}',
     '${AppStrings.invoiceStatusLabel}: ${invoiceStatusLabel(invoice.status)}',
     '${AppStrings.invoiceRemainingLabel}: $remaining',
   ].join('\n');
@@ -59,9 +60,9 @@ Future<bool> openInvoiceOnWhatsApp(InvoiceModel invoice) async {
 
 /// Builds the invoice PDF and opens the system share sheet.
 /// Returns false when the file cannot be created.
-Future<bool> exportInvoicePdf(InvoiceModel invoice) async {
+Future<bool> exportInvoicePdf(InvoiceModel invoice, ShopModel shop) async {
   try {
-    final bytes = await buildInvoicePdf(invoice);
+    final bytes = await buildInvoicePdf(invoice, shop);
     await Printing.sharePdf(
       bytes: bytes,
       filename: '${invoice.number}.pdf',

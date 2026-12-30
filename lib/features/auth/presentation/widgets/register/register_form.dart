@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/helpers/validation_manager.dart';
 import 'package:daftare/core/widgets/app_input.dart';
 import 'package:daftare/core/widgets/app_password_field.dart';
 import 'package:daftare/core/widgets/app_text_field.dart';
+import 'package:daftare/core/widgets/loading_button_bloc_builder.dart';
 import 'package:daftare/core/widgets/phone_number_text_filed.dart';
-import 'package:daftare/core/widgets/ui_button.dart';
+import 'package:daftare/features/auth/helpers/base_currency.dart';
+import 'package:daftare/features/auth/params/register_params.dart';
+import 'package:daftare/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:daftare/features/auth/presentation/bloc/auth_event.dart';
+import 'package:daftare/features/auth/presentation/bloc/auth_state.dart';
 import 'package:daftare/features/auth/presentation/widgets/register/base_currency_selector.dart';
 import 'package:daftare/features/auth/presentation/widgets/register/dual_currency_switch_tile.dart';
 
@@ -30,7 +36,26 @@ class _RegisterFormState extends State<RegisterForm> {
 
   final _formKey = GlobalKey<FormState>();
 
+  var _currency = BaseCurrency.syp;
   var _dualCurrency = false;
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    context.read<AuthBloc>().add(
+          RegisterRequested(
+            RegisterParams(
+              shopName: _shopNameController.text.trim(),
+              phone:
+                  '0${ValidationManager.nationalDigits(_phoneController.text)}',
+              password: _passwordController.text,
+              passwordConfirmation: _confirmPasswordController.text,
+              defaultCurrency: baseCurrencyCode(_currency),
+              dualCurrencyEnabled: _dualCurrency,
+            ),
+          ),
+        );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,18 +110,20 @@ class _RegisterFormState extends State<RegisterForm> {
             ),
           ),
           const SizedBox(height: 16),
-          BaseCurrencySelector(onChanged: () {}),
+          BaseCurrencySelector(
+            currency: _currency,
+            onChanged: (currency) => setState(() => _currency = currency),
+          ),
           const SizedBox(height: 16),
           DualCurrencySwitchTile(
             value: _dualCurrency,
             onChanged: (enabled) => setState(() => _dualCurrency = enabled),
           ),
           const SizedBox(height: 24),
-          UIButton.primary(
+          LoadingButtonBlocBuilder<AuthBloc, AuthState>(
+            isLoadingFromState: (state) => state.isRegistering,
             label: AppStrings.registerButton,
-            expanded: true,
-            validate: () => _formKey.currentState?.validate() ?? false,
-            onPressed: () {},
+            onPressed: _submit,
           ),
         ],
       ),

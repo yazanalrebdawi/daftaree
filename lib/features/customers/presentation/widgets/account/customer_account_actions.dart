@@ -8,11 +8,13 @@ class CustomerAccountActions extends StatelessWidget {
   const CustomerAccountActions({
     required this.owesMoney,
     required this.onRecordPayment,
+    required this.onEdit,
     super.key,
   });
 
   final bool owesMoney;
   final VoidCallback onRecordPayment;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -32,10 +34,11 @@ class CustomerAccountActions extends StatelessWidget {
           child: _AccountAction(label: AppStrings.customerCreditSale),
         ),
         const SizedBox(width: 8),
-        const Expanded(
+        Expanded(
           child: _AccountAction(
             label: AppStrings.customerEdit,
             icon: Icons.edit_outlined,
+            onTap: onEdit,
           ),
         ),
       ],

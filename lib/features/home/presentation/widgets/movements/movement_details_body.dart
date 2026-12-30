@@ -15,7 +15,10 @@ class MovementDetailsBody extends StatelessWidget {
     required this.onBack,
     required this.onEdit,
     required this.onDelete,
+    required this.onIssueInvoice,
+    this.onOpenInvoice,
     this.voicePath,
+    this.showActions = true,
     super.key,
   });
 
@@ -24,13 +27,16 @@ class MovementDetailsBody extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onIssueInvoice;
+  final VoidCallback? onOpenInvoice;
+  final bool showActions;
 
   @override
   Widget build(BuildContext context) {
     final amount = movementAmountView(movement);
     final isMoneyIn = transactionIsMoneyIn(movement);
     final amountColor = isMoneyIn ? AppColors.primary : AppColors.accent;
-    final sentence = transactionTitle(movement);
+    final sentence = transactionOriginalSentence(movement);
 
     return Column(
       children: [
@@ -76,10 +82,28 @@ class MovementDetailsBody extends StatelessWidget {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(AppSizes.pageGutter),
-          child: _DetailsActions(onEdit: onEdit, onDelete: onDelete),
-        ),
+        if (showActions)
+          Padding(
+            padding: const EdgeInsets.all(AppSizes.pageGutter),
+            child: _DetailsActions(
+              showIssueInvoice: movement.type == 'income',
+              onIssueInvoice: onIssueInvoice,
+              onEdit: onEdit,
+              onDelete: onDelete,
+            ),
+          )
+        else if (onOpenInvoice != null)
+          Padding(
+            padding: const EdgeInsets.all(AppSizes.pageGutter),
+            child: _ActionButton(
+              label:
+                  '${AppStrings.invoiceOpen} ${movement.invoice?.number ?? ''}',
+              icon: Icons.receipt_long_outlined,
+              background: AppColors.primary,
+              foreground: AppColors.surface,
+              onTap: onOpenInvoice!,
+            ),
+          ),
       ],
     );
   }
@@ -278,8 +302,15 @@ class _SentenceCard extends StatelessWidget {
 }
 
 class _DetailsActions extends StatelessWidget {
-  const _DetailsActions({required this.onEdit, required this.onDelete});
+  const _DetailsActions({
+    required this.showIssueInvoice,
+    required this.onIssueInvoice,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
+  final bool showIssueInvoice;
+  final VoidCallback onIssueInvoice;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -287,14 +318,16 @@ class _DetailsActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _ActionButton(
-          label: AppStrings.movementIssueInvoice,
-          icon: Icons.receipt_long_outlined,
-          background: AppColors.primary,
-          foreground: AppColors.surface,
-          onTap: () {},
-        ),
-        const SizedBox(height: 12),
+        if (showIssueInvoice) ...[
+          _ActionButton(
+            label: AppStrings.movementIssueInvoice,
+            icon: Icons.receipt_long_outlined,
+            background: AppColors.primary,
+            foreground: AppColors.surface,
+            onTap: onIssueInvoice,
+          ),
+          const SizedBox(height: 12),
+        ],
         Row(
           children: [
             Expanded(

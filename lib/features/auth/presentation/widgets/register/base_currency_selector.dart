@@ -5,25 +5,15 @@ import 'package:daftare/core/widgets/app_input.dart';
 import 'package:daftare/features/auth/helpers/base_currency.dart';
 
 /// Two pills for the shop's base currency, Syrian pound or US dollar.
-class BaseCurrencySelector extends StatefulWidget {
+class BaseCurrencySelector extends StatelessWidget {
   const BaseCurrencySelector({
     super.key,
+    required this.currency,
     required this.onChanged,
   });
 
-  final VoidCallback onChanged;
-
-  @override
-  State<BaseCurrencySelector> createState() => _BaseCurrencySelectorState();
-}
-
-class _BaseCurrencySelectorState extends State<BaseCurrencySelector> {
-  BaseCurrency _currency = BaseCurrency.syp;
-
-  void _select(BaseCurrency currency) {
-    setState(() => _currency = currency);
-    widget.onChanged();
-  }
+  final BaseCurrency currency;
+  final ValueChanged<BaseCurrency> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -37,16 +27,16 @@ class _BaseCurrencySelectorState extends State<BaseCurrencySelector> {
             Expanded(
               child: CurrencyOption(
                 label: AppStrings.currencySyp,
-                selected: _currency == BaseCurrency.syp,
-                onTap: () => _select(BaseCurrency.syp),
+                selected: currency == BaseCurrency.syp,
+                onTap: () => onChanged(BaseCurrency.syp),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: CurrencyOption(
                 label: AppStrings.currencyUsd,
-                selected: _currency == BaseCurrency.usd,
-                onTap: () => _select(BaseCurrency.usd),
+                selected: currency == BaseCurrency.usd,
+                onTap: () => onChanged(BaseCurrency.usd),
               ),
             ),
           ],
