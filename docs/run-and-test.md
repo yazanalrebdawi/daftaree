@@ -11,9 +11,8 @@
 اتبع `docs/backend-setup.md` في مستودع الخادم (PHP 8.3، MySQL، `composer install`، `.env`، `php artisan migrate`). ثم:
 
 ```
-git fetch
-git switch fix/filter-syria-days   # نسخة الخادم لهذه التجربة (أو main بعد دمجها)
-git pull
+git switch main
+git pull                 # آخر نسخة (فيها إصلاحات هذه التجربة)
 composer install
 php artisan migrate
 php artisan db:seed --class=DemoSeeder      # المحل التجريبي (لا يفعل شيئاً إن كان موجوداً)
