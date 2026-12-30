@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
-import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/helpers/home_formatters.dart';
 
 class ProfitSummaryCard extends StatelessWidget {
   const ProfitSummaryCard({
@@ -19,7 +18,9 @@ class ProfitSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final profitText =
-        profitCents < 0 ? formatSignedUsd(profitCents) : formatUsd(profitCents);
+        profitCents < 0
+            ? context.money.formatSigned(profitCents)
+            : context.money.format(profitCents);
 
     return Container(
       width: double.infinity,

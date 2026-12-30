@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
 import 'package:daftare/features/home/helpers/movement_choices.dart';
@@ -80,7 +80,7 @@ class MovementCard extends StatelessWidget {
             ],
             const SizedBox(width: 12),
             Text(
-              '$sign ${formatUsdAmount(movement.amountUsd)}',
+              '$sign ${context.money.formatAmount(movement.amountUsd)}',
               textDirection: TextDirection.ltr,
               style:
                   UI.typography.amount(const TextStyle(fontSize: 18)).copyWith(

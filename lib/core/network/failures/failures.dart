@@ -38,37 +38,41 @@ class Failure extends Equatable {
   @override
   List<Object?> get props => [message, errorCode];
 
+  // Shown to the user, so Arabic (the server's own messages are Arabic too).
+  static const String _slowConnection =
+      'الاتصال بطيء أو مقطوع، حاول مرة أخرى.';
+  static const String _noConnection =
+      'تعذّر الاتصال بالخادم، تحقق من اتصالك بالإنترنت.';
+  static const String _generic = 'حدث خطأ، حاول مرة أخرى.';
+  static const String _server = 'حدث خطأ في الخادم، حاول لاحقاً.';
+  static const String _cancelled = 'تم إلغاء الطلب.';
+
   factory Failure.fromException(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:
-        return const Failure(message: 'Internet error');
       case DioExceptionType.sendTimeout:
-        return const Failure(message: 'Internet error');
       case DioExceptionType.receiveTimeout:
-        return const Failure(message: 'Internet error');
+        return const Failure(message: _slowConnection);
       case DioExceptionType.badCertificate:
-        return const Failure(message: 'Internet error');
+        return const Failure(message: _noConnection);
       case DioExceptionType.badResponse:
         final data = e.response?.data;
-        final String message;
-        if (e.response!.statusCode! >= 400 && e.response!.statusCode! <= 500) {
-          message = _extractErrorMessage(data) ?? 'Error happened, Try again';
-        } else if (e.response!.statusCode! >= 500) {
-          message = _extractErrorMessage(data) ?? 'Server error';
-        } else {
-          message = 'Error happened, Try again';
-        }
-        return Failure(message: message);
+        final status = e.response?.statusCode ?? 0;
+        // 4xx: the server's Arabic message (validation, 422 rules, 429...).
+        // 5xx: the server's message if it sent one, else a general one.
+        final message = _extractErrorMessage(data) ??
+            (status >= 500 ? _server : _generic);
+        return Failure(message: message, errorCode: status);
       case DioExceptionType.cancel:
         return const Failure(
-          message: 'Error by user cancellation',
+          message: _cancelled,
           errorCode: userCancellationCode,
         );
       case DioExceptionType.connectionError:
-        return const Failure(message: 'Check Your Internet');
+        return const Failure(message: _noConnection);
       case DioExceptionType.unknown:
       case DioExceptionType.transformTimeout:
-        return const Failure(message: 'Error happened, Try again');
+        return const Failure(message: _generic);
     }
   }
 }

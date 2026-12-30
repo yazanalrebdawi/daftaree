@@ -1,61 +1,117 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:record/record.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/presentation/widgets/new_movement/voice_note_button.dart';
+import 'package:daftare/core/widgets/toast_notification.dart';
 
-/// The sentence the owner types, plus the mic that records a session voice note.
+/// The sentence the owner types or says.
+///
+/// The mic turns speech into text on the phone (Android / iOS speech service,
+/// Arabic). The text goes into the same field as typing, and when the owner
+/// stops talking [onSpeechDone] runs, so the sentence is sent to
+/// POST /api/parser/parse exactly like a typed one. No audio goes to the server.
 class MovementNoteField extends StatefulWidget {
   const MovementNoteField({
     required this.controller,
-    required this.onVoicePath,
+    this.onSpeechDone,
     super.key,
   });
 
   final TextEditingController controller;
-  final ValueChanged<String?> onVoicePath;
+
+  /// Called with the final sentence when the speech ends.
+  final VoidCallback? onSpeechDone;
 
   @override
   State<MovementNoteField> createState() => _MovementNoteFieldState();
 }
 
 class _MovementNoteFieldState extends State<MovementNoteField> {
-  final _recorder = AudioRecorder();
-  var _recording = false;
-  String? _voicePath;
+  final _speech = SpeechToText();
+  bool? _available; // null = not asked yet
+  String? _localeId;
+  var _listening = false;
 
-  Future<void> _toggleRecording() async {
-    if (_recording) {
-      final path = await _recorder.stop();
-      if (!mounted) return;
-      setState(() {
-        _recording = false;
-        _voicePath = path;
-      });
-      widget.onVoicePath(path);
-      return;
+  Future<bool> _init() async {
+    if (_available != null) return _available!;
+    // Asks for the microphone permission the first time.
+    _available = await _speech.initialize(
+      onStatus: _onStatus,
+      onError: _onError,
+    );
+    if (_available!) _localeId = await _arabicLocale();
+    return _available!;
+  }
+
+  /// Syrian Arabic if the phone has it, else any Arabic, else the phone default.
+  Future<String?> _arabicLocale() async {
+    final locales = await _speech.locales();
+    String? pick(bool Function(String id) test) {
+      for (final locale in locales) {
+        if (test(locale.localeId.toLowerCase())) return locale.localeId;
+      }
+      return null;
     }
 
-    final allowed = await _recorder.hasPermission();
-    if (!allowed || !mounted) return;
+    return pick((id) => id == 'ar_sy' || id == 'ar-sy') ??
+        pick((id) => id.startsWith('ar'));
+  }
 
-    final directory = await getTemporaryDirectory();
-    final path =
-        '${directory.path}/daftare-${DateTime.now().millisecondsSinceEpoch}.m4a';
-    try {
-      await _recorder.start(
-        const RecordConfig(encoder: AudioEncoder.aacLc),
-        path: path,
-      );
-    } catch (_) {
+  Future<void> _toggle() async {
+    if (_listening) {
+      await _speech.stop(); // the final result arrives through _onResult
+      return;
+    }
+    if (!await _init()) {
+      ToastificationUtil.error(AppStrings.movementSpeechUnavailable);
       return;
     }
     if (!mounted) return;
-    setState(() => _recording = true);
+    setState(() => _listening = true);
+    await _speech.listen(
+      onResult: _onResult,
+      localeId: _localeId,
+      listenFor: const Duration(seconds: 30),
+      pauseFor: const Duration(seconds: 3),
+      listenOptions: SpeechListenOptions(
+        partialResults: true,
+        listenMode: ListenMode.dictation,
+        cancelOnError: true,
+      ),
+    );
+  }
+
+  void _onResult(SpeechRecognitionResult result) {
+    final text = result.recognizedWords;
+    widget.controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    if (result.finalResult && text.trim().isNotEmpty) {
+      widget.onSpeechDone?.call();
+    }
+  }
+
+  void _onStatus(String status) {
+    final listening = status == SpeechToText.listeningStatus;
+    if (mounted && listening != _listening) {
+      setState(() => _listening = listening);
+    }
+  }
+
+  void _onError(SpeechRecognitionError error) {
+    if (mounted) setState(() => _listening = false);
+    if (error.errorMsg == 'error_permission' ||
+        error.errorMsg == 'error_insufficient_permissions') {
+      ToastificationUtil.error(AppStrings.movementMicDenied);
+    }
+    // error_no_match / error_speech_timeout: nothing was heard; the field stays
+    // as it is and the owner can tap again or type.
   }
 
   @override
@@ -90,34 +146,30 @@ class _MovementNoteFieldState extends State<MovementNoteField> {
           Row(
             children: [
               GestureDetector(
-                onTap: _toggleRecording,
+                onTap: _toggle,
                 child: Container(
                   width: 40,
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: _recording
+                    color: _listening
                         ? AppColors.accentTint
                         : AppColors.primaryTint,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    _recording ? Icons.stop_rounded : Icons.mic_none,
-                    color: _recording ? AppColors.accent : AppColors.primary,
+                    _listening ? Icons.stop_rounded : Icons.mic_none,
+                    color: _listening ? AppColors.accent : AppColors.primary,
                     size: UISize.iconSm,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              if (_voicePath != null && !_recording) ...[
-                VoiceNoteButton(path: _voicePath!),
-                const SizedBox(width: 8),
-              ],
               Expanded(
                 child: Text(
-                  _recording
-                      ? AppStrings.movementStopRecording
-                      : AppStrings.movementRecordVoice,
+                  _listening
+                      ? AppStrings.movementListening
+                      : AppStrings.movementSpeakHint,
                   style:
                       UI.typography.bodySmall.copyWith(color: AppColors.muted),
                 ),
@@ -131,7 +183,7 @@ class _MovementNoteFieldState extends State<MovementNoteField> {
 
   @override
   void dispose() {
-    unawaited(_recorder.dispose());
+    unawaited(_speech.cancel());
     super.dispose();
   }
 }

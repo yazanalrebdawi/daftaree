@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
@@ -292,7 +293,9 @@ class _ManualMovementSheetState extends State<ManualMovementSheet> {
               },
               decoration: appInputDecoration(errorText: _amountError),
             ),
-            const SizedBox(height: 8),
+            // Dual currency off: the movement keeps its own currency.
+            if (context.money.dualEnabled) const SizedBox(height: 8),
+            if (context.money.dualEnabled)
             Row(
               children: [
                 Expanded(

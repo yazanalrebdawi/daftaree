@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:daftare/core/app_manager/app_manager_bloc.dart';
 import 'package:daftare/core/app_manager/app_manager_event.dart';
 import 'package:daftare/core/app_manager/app_manager_state.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/network/logger/log.dart';
 import 'package:daftare/core/network/network.dart';
 import 'package:daftare/core/network/network/api/api_call_manager.dart';
@@ -67,7 +68,9 @@ Future<void> _initNetworkDependencies() async {
       () => ApiImpl(di<AppDio>().authDio),
       instanceName: _authApiName,
     )
-    ..registerLazySingleton<APICallManager>(() => APICallManagerImpl());
+    ..registerLazySingleton<APICallManager>(() => APICallManagerImpl())
+    // Which currency totals are shown in (USD / SYP), for the whole app
+    ..registerLazySingleton(DisplayCurrencyController.new);
 }
 
 void _initFeatureDependencies() {

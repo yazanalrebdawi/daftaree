@@ -81,6 +81,12 @@ abstract final class AppStrings {
   static const String movementNoteLabel = 'قلت';
   static const String movementRecordVoice = 'اضغط للتسجيل الصوتي';
   static const String movementStopRecording = 'إيقاف التسجيل';
+  static const String movementSpeakHint = 'اضغط على الميكروفون وقل العملية';
+  static const String movementListening = 'جارٍ الاستماع... اضغط للإيقاف';
+  static const String movementSpeechUnavailable =
+      'التعرّف على الصوت غير متاح على هذا الجهاز، اكتب الجملة.';
+  static const String movementMicDenied =
+      'اسمح للتطبيق باستخدام الميكروفون من إعدادات الجهاز.';
   static const String movementPreviewTitle = 'المعاينة التلقائية';
   static const String movementPreviewHint = 'راجع قبل الحفظ';
   static const String movementAmountLabel = 'المبلغ';

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:daftare/core/app_manager/app_manager_bloc.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/di/service_locator.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
@@ -12,6 +12,7 @@ import 'package:daftare/core/widgets/toast_notification.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_list/customers_list_bloc.dart';
 import 'package:daftare/features/customers/presentation/bloc/customers_list/customers_list_state.dart';
 import 'package:daftare/features/home/helpers/customer_lookup.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
 import 'package:daftare/features/invoices/helpers/invoice_formatters.dart';
 import 'package:daftare/features/invoices/helpers/invoice_view.dart';
 import 'package:daftare/features/invoices/invoices_enums.dart';
@@ -55,11 +56,10 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
     _priceController.addListener(_clearPriceError);
   }
 
-  String _defaultCurrency() {
-    final currency = di<AppManagerBloc>().state.user?.defaultCurrency;
-    if (currency != null && currency.toUpperCase() == 'USD') return 'USD';
-    return 'SYP';
-  }
+  // AppManagerBloc has no user after an app restart, so the default comes
+  // from DisplayCurrencyController, which HomePage fills from GET /auth/me.
+  String _defaultCurrency() =>
+      movementCurrencyCode(di<DisplayCurrencyController>().defaultCurrency);
 
   void _clearDescriptionError() {
     if (_descriptionError == null) return;
@@ -226,6 +226,8 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
                       onSubmitted: (_) => _submit(names),
                       errorText: _priceError,
                     ),
+                    // Dual currency off: the invoice uses default_currency only.
+                    if (context.money.dualEnabled) ...[
                     const SizedBox(height: 16),
                     Text(
                       AppStrings.invoiceCurrencyLabel,
@@ -251,6 +253,7 @@ class _NewInvoiceFormState extends State<NewInvoiceForm> {
                         ),
                       ],
                     ),
+                    ],
                     const SizedBox(height: 16),
                     Text(
                       AppStrings.movementPaymentMethodLabel,

@@ -16,7 +16,7 @@ extension ExceptionToFailure on Exception {
       return Failure.fromException(temp);
     } else {
       return Failure(
-        message: 'Exception',
+        message: 'حدث خطأ، حاول مرة أخرى.',
         errorCode: ExceptionCode.UNKNOWN.extractCode,
       );
     }
@@ -55,48 +55,48 @@ extension ExceptionCodeEx on ExceptionCode {
     final Map translationMap = {};
     switch (this) {
       case ExceptionCode.PHONE_ALREADY_TAKEN:
-        return translationMap['phone_already_taken'] ?? 'Phone number is taken';
+        return translationMap['phone_already_taken'] ?? 'رقم الهاتف مستخدم مسبقاً.';
       case ExceptionCode.MISIING_DATA:
         return translationMap[
                 'you_need_to_choose_to_choose_some_thing_first'] ??
-            'You need to choose some thing first.';
+            'اختر شيئاً أولاً.';
       case ExceptionCode.SAVING_IMAGE_TO_GALLERY:
         return translationMap['saving_image_error'] ??
-            "Can't save this image to gallery.";
+            'تعذّر حفظ الصورة.';
       case ExceptionCode.DOWNLOADING:
         return translationMap['error_in_downloading'] ??
-            "Can't download image duo to some error.";
+            'تعذّر تنزيل الصورة.';
       case ExceptionCode.WRONG_EMAIL_PASSWORD:
         return translationMap['wrong_email_password'] ??
-            'username / password is incorrect.';
+            'رقم الهاتف أو كلمة المرور غير صحيحة.';
       case ExceptionCode.CANCELED_BY_USER:
         return translationMap['canceled_by_user'] ??
-            'The process is canceled by user.';
+            'تم إلغاء العملية.';
       case ExceptionCode.WRONG_DATA:
         return translationMap['wrong_data'] ??
-            'The data is missing or have some problem.';
+            'البيانات ناقصة أو غير صحيحة.';
       case ExceptionCode.USER_NOT_FOUND:
-        return translationMap['user_not_found'] ?? 'User not found';
+        return translationMap['user_not_found'] ?? 'المستخدم غير موجود.';
       case ExceptionCode.OTPNOTCOMPLETED:
         return translationMap['otp_not_completed'] ??
-            'Your OTP process need to be completed.';
+            'أكمل رمز التحقق أولاً.';
       case ExceptionCode.MAPPING:
-        return translationMap['error_in_mapping'] ?? 'Error in converting data';
+        return translationMap['error_in_mapping'] ?? 'خطأ في قراءة البيانات.';
       case ExceptionCode.LOCATION_ACCESS:
         return translationMap['cant_access_location'] ?? '';
       case ExceptionCode.MISSING_MEDIA:
-        return translationMap['you_missing_media'] ?? 'You are missing media';
+        return translationMap['you_missing_media'] ?? 'الملف غير موجود.';
       case ExceptionCode.CASH:
         return '';
       case ExceptionCode.HTTP:
         return translationMap['failed_in_send_request'] ??
-            'Failed in sending request.. please try again later.';
+            'تعذّر إرسال الطلب، حاول لاحقاً.';
       case ExceptionCode.NO_INTERNET:
         return translationMap['no_internet_connection'] ??
-            'No internet connection';
+            'لا يوجد اتصال بالإنترنت.';
       case ExceptionCode.UNKNOWN:
       default:
-        return translationMap['unknown'] ?? 'Unknown';
+        return translationMap['unknown'] ?? 'حدث خطأ غير معروف.';
     }
   }
 }

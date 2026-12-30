@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/theme/ui.dart';
 
 /// Current customer debts. Stays at the bottom of every report.
@@ -50,7 +50,7 @@ class DebtsSummaryCard extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            formatUsd(totalDebtsCents),
+            context.money.format(totalDebtsCents),
             textDirection: TextDirection.ltr,
             style: UI.typography
                 .amount(const TextStyle(fontSize: 20))

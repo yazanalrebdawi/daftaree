@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/customers/data/models/customer_model.dart';
 import 'package:daftare/features/customers/helpers/customer_view.dart';
@@ -56,7 +56,7 @@ class CustomerCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  formatUsdAmount(customer.balanceUsd),
+                  context.money.formatAmount(customer.balanceUsd),
                   style: UI.typography
                       .amount(const TextStyle(fontSize: 18))
                       .copyWith(

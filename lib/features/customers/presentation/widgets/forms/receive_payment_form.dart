@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/currency/display_currency.dart';
+import 'package:daftare/core/di/service_locator.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_text_field.dart';
@@ -15,6 +17,7 @@ import 'package:daftare/features/customers/presentation/bloc/customer_details/cu
 import 'package:daftare/features/customers/presentation/bloc/customer_details/customer_details_event.dart';
 import 'package:daftare/features/customers/presentation/bloc/customer_details/customer_details_state.dart';
 import 'package:daftare/features/home/helpers/movement_choices.dart';
+import 'package:daftare/features/home/presentation/widgets/new_movement/movement_choice.dart';
 
 /// Body of the receive payment sheet. Saving records a cash payment.
 class ReceivePaymentForm extends StatefulWidget {
@@ -28,6 +31,8 @@ class ReceivePaymentForm extends StatefulWidget {
 
 class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
   final _amountController = TextEditingController();
+  // Starts with the shop's default currency (was always USD).
+  var _currency = di<DisplayCurrencyController>().defaultCurrency;
 
   @override
   void initState() {
@@ -35,9 +40,10 @@ class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
     _amountController.addListener(() => setState(() {}));
   }
 
-  int get _paidCents {
-    final dollars = double.tryParse(_amountController.text.trim());
-    return dollars == null ? 0 : (dollars * 100).round();
+  /// The typed amount in USD cents at today's rate (display only).
+  int _paidCents(DisplayCurrencyController money) {
+    final typed = double.tryParse(_amountController.text.trim());
+    return typed == null ? 0 : money.usdCentsOf(typed, _currency);
   }
 
   void _submit() {
@@ -46,15 +52,16 @@ class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
     context.read<CustomerDetailsBloc>().add(
           CustomerPaymentRequested(
             amount: amount,
-            currency: movementCurrencyCode(MovementCurrency.usd),
+            currency: movementCurrencyCode(_currency),
           ),
         );
   }
 
   @override
   Widget build(BuildContext context) {
+    final money = context.money;
     final owedCents = usdCentsFromDecimal(widget.customer.balanceUsd);
-    final remainingCents = math.max(0, owedCents - _paidCents);
+    final remainingCents = math.max(0, owedCents - _paidCents(money));
 
     return BlocListener<CustomerDetailsBloc, CustomerDetailsState>(
       listenWhen: (previous, current) {
@@ -92,7 +99,7 @@ class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
                       .copyWith(color: AppColors.accent),
                 ),
                 Text(
-                  formatUsd(owedCents),
+                  money.formatIn(_currency, owedCents),
                   textDirection: TextDirection.ltr,
                   style: UI.typography
                       .amount(const TextStyle(fontSize: 18))
@@ -101,6 +108,32 @@ class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
               ],
             ),
           ),
+          if (money.dualEnabled) ...[
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: MovementChoice(
+                    label: AppStrings.sypShort,
+                    selected: _currency == MovementCurrency.syp,
+                    expanded: true,
+                    onTap: () =>
+                        setState(() => _currency = MovementCurrency.syp),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: MovementChoice(
+                    label: AppStrings.usdCode,
+                    selected: _currency == MovementCurrency.usd,
+                    expanded: true,
+                    onTap: () =>
+                        setState(() => _currency = MovementCurrency.usd),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
           AppTextField(
             label: AppStrings.paymentAmountLabel,
@@ -110,7 +143,7 @@ class _ReceivePaymentFormState extends State<ReceivePaymentForm> {
           ),
           const SizedBox(height: 12),
           Text(
-            '${AppStrings.paymentRemainingAfter} ${formatUsd(remainingCents)}',
+            '${AppStrings.paymentRemainingAfter} ${money.formatIn(_currency, remainingCents)}',
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.end,
             style: UI.typography.labelMedium.copyWith(color: AppColors.accent),
