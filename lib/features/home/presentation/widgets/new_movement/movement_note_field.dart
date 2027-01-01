@@ -48,9 +48,20 @@ class _MovementNoteFieldState extends State<MovementNoteField> {
     return _available!;
   }
 
-  /// Syrian Arabic if the phone has it, else any Arabic, else the phone default.
-  Future<String?> _arabicLocale() async {
-    final locales = await _speech.locales();
+  /// Always Arabic, never the phone's default language (an English phone
+  /// heard "بعت كيلو" as "bad girl").
+  ///
+  /// Syrian Arabic if the phone lists it, else any Arabic it lists, else
+  /// 'ar_SY' anyway: on many Android phones locales() returns a short or
+  /// empty list, but Google's speech service still accepts the language.
+  Future<String> _arabicLocale() async {
+    const syrian = 'ar_SY';
+    List<LocaleName> locales;
+    try {
+      locales = await _speech.locales();
+    } catch (_) {
+      return syrian;
+    }
     String? pick(bool Function(String id) test) {
       for (final locale in locales) {
         if (test(locale.localeId.toLowerCase())) return locale.localeId;
@@ -59,7 +70,8 @@ class _MovementNoteFieldState extends State<MovementNoteField> {
     }
 
     return pick((id) => id == 'ar_sy' || id == 'ar-sy') ??
-        pick((id) => id.startsWith('ar'));
+        pick((id) => id.startsWith('ar')) ??
+        syrian;
   }
 
   Future<void> _toggle() async {
