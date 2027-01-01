@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/core/widgets/app_dropdown.dart';
@@ -184,17 +185,22 @@ class _AmountSection extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            MovementChoice(
-              label: AppStrings.sypShort,
-              selected: currency == MovementCurrency.syp,
-              onTap: () => onCurrencyChanged(MovementCurrency.syp),
-            ),
-            const SizedBox(width: 8),
-            MovementChoice(
-              label: AppStrings.usdCode,
-              selected: currency == MovementCurrency.usd,
-              onTap: () => onCurrencyChanged(MovementCurrency.usd),
-            ),
+            // Dual currency off: only the movement's currency, no switching.
+            if (context.money.dualEnabled ||
+                currency == MovementCurrency.syp)
+              MovementChoice(
+                label: AppStrings.sypShort,
+                selected: currency == MovementCurrency.syp,
+                onTap: () => onCurrencyChanged(MovementCurrency.syp),
+              ),
+            if (context.money.dualEnabled) const SizedBox(width: 8),
+            if (context.money.dualEnabled ||
+                currency == MovementCurrency.usd)
+              MovementChoice(
+                label: AppStrings.usdCode,
+                selected: currency == MovementCurrency.usd,
+                onTap: () => onCurrencyChanged(MovementCurrency.usd),
+              ),
             const Spacer(),
             Text(
               _previewAmount(controller.text, currency),

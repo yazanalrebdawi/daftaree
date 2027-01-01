@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_assets.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/di/service_locator.dart';
 import 'package:daftare/core/constants/app_strings.dart';
 import 'package:daftare/core/theme/ui.dart';
@@ -12,6 +13,7 @@ import 'package:daftare/features/home/presentation/bloc/dashboard/dashboard_bloc
 import 'package:daftare/features/home/presentation/bloc/dashboard/dashboard_event.dart';
 import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_bloc.dart';
 import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_event.dart';
+import 'package:daftare/features/home/presentation/bloc/exchange_rate/exchange_rate_state.dart';
 import 'package:daftare/features/home/presentation/bloc/movements/movements_bloc.dart';
 import 'package:daftare/features/home/presentation/pages/home_dashboard_page.dart';
 import 'package:daftare/features/home/presentation/widgets/movements/movement_undo_listener.dart';
@@ -24,6 +26,7 @@ import 'package:daftare/features/reports/presentation/bloc/reports_event.dart';
 import 'package:daftare/features/reports/presentation/pages/reports_page.dart';
 import 'package:daftare/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:daftare/features/settings/presentation/bloc/settings_event.dart';
+import 'package:daftare/features/settings/presentation/bloc/settings_state.dart';
 
 /// Hosts the bottom navigation. The app is RTL, so destinations are listed
 /// from the start side: home first, reports last, as shown in the design.
@@ -70,7 +73,32 @@ class _HomePageState extends State<HomePage> {
         BlocProvider.value(value: _exchangeRateBloc),
         BlocProvider.value(value: _settingsBloc),
       ],
-      child: Scaffold(
+      // Keep the shown currency in step with the profile and today's rate
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<SettingsBloc, SettingsState>(
+            listenWhen: (previous, current) =>
+                current.profile != null && previous.profile != current.profile,
+            listener: (context, state) => di<DisplayCurrencyController>()
+                .updateProfile(
+              defaultCurrency: state.profile!.defaultCurrency,
+              dualEnabled: state.profile!.dualCurrencyEnabled,
+            ),
+          ),
+          BlocListener<ExchangeRateBloc, ExchangeRateState>(
+            listenWhen: (previous, current) =>
+                previous.sypPerUsd != current.sypPerUsd,
+            listener: (context, state) =>
+                di<DisplayCurrencyController>().updateRate(state.sypPerUsd),
+          ),
+        ],
+        child: _buildScaffold(),
+      ),
+    );
+  }
+
+  Widget _buildScaffold() {
+    return Scaffold(
         body: MovementUndoListener(
           child: BlocBuilder<CustomersListBloc, CustomersListState>(
             buildWhen: (previous, current) => previous.summary != current.summary,
@@ -114,7 +142,6 @@ class _HomePageState extends State<HomePage> {
             _destination(AppAssets.iconReportsVector, AppStrings.navReports),
           ],
         ),
-      ),
     );
   }
 
@@ -135,6 +162,11 @@ class _HomePageState extends State<HomePage> {
     _reportsBloc.close();
     _exchangeRateBloc.close();
     _settingsBloc.close();
+    // Logged out: the next account starts from its own settings.
+    // After the frame: notifying listeners while the tree is torn down throws.
+    final displayCurrency = di<DisplayCurrencyController>();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => displayCurrency.reset());
     super.dispose();
   }
 }

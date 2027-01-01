@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/theme/ui.dart';
 
 class CustomersTotalCard extends StatelessWidget {
@@ -27,7 +27,7 @@ class CustomersTotalCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            formatUsd(totalOwedCents),
+            context.money.format(totalOwedCents),
             style: UI.typography
                 .amount(
                   const TextStyle(fontSize: 32),

@@ -48,8 +48,10 @@ class CustomersRemoteDataSourceImpl implements CustomersRemoteDataSource {
   ) {
     return apiCallManager.callForBodyValue(
       apiMethod: () => api.get(
+        // The backend has no /customers/search: search is the `search`
+        // filter of GET /customers.
         ApiRequest(
-          url: ApiEndpoints.customersSearch,
+          url: ApiEndpoints.customers,
           params: params.toQuery(),
         ),
       ),

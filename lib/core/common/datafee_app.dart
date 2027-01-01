@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:daftare/core/app_manager/app_manager_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/di/service_locator.dart';
 import 'package:daftare/core/router/app_router.dart';
 import 'package:daftare/core/theme/app_theme.dart';
@@ -53,9 +54,14 @@ class _DatafeeAppState extends State<DatafeeApp> {
           theme: AppTheme.light,
           routerConfig: _router,
           locale: DevicePreview.locale(context),
-          builder: (context, child) => Directionality(
-            textDirection: TextDirection.rtl,
-            child: DevicePreview.appBuilder(context, child),
+          // DisplayCurrencyScope sits above the navigator, so bottom sheets
+          // (new movement, payment...) see the shown currency too.
+          builder: (context, child) => DisplayCurrencyScope(
+            controller: di<DisplayCurrencyController>(),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: DevicePreview.appBuilder(context, child),
+            ),
           ),
         ),
       ),

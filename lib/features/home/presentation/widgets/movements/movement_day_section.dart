@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/transactions/data/models/transaction_model.dart';
 import 'package:daftare/features/home/helpers/home_formatters.dart';
@@ -36,7 +37,7 @@ class MovementDaySection extends StatelessWidget {
               style: UI.typography.labelMedium.copyWith(color: AppColors.muted),
             ),
             Text(
-              formatSignedUsd(netCents),
+              context.money.formatSigned(netCents),
               textDirection: TextDirection.ltr,
               style: UI.typography.labelLarge.copyWith(
                 color: netCents < 0 ? AppColors.accent : AppColors.primary,

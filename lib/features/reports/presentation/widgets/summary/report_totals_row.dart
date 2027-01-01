@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
-import 'package:daftare/core/helpers/usd_formatter.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/theme/ui.dart';
 
 class ReportTotalsRow extends StatelessWidget {
@@ -28,13 +28,13 @@ class ReportTotalsRow extends StatelessWidget {
         children: [
           _Total(
             label: AppStrings.incomeLabel,
-            amount: formatUsd(incomeCents),
+            amount: context.money.format(incomeCents),
             color: AppColors.primary,
             labelStyle: UI.typography.labelMedium,
           ),
           _Total(
             label: AppStrings.expenseLabel,
-            amount: formatUsd(expenseCents),
+            amount: context.money.format(expenseCents),
             color: AppColors.accent,
             labelStyle: UI.typography.labelMedium,
           ),

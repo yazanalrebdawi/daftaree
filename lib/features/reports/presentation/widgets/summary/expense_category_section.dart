@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/reports/data/models/expense_category_total_model.dart';
@@ -68,7 +69,7 @@ class _CategoryBar extends StatelessWidget {
           children: [
             Text(category.label, style: UI.typography.bodyMedium),
             Text(
-              formatUsdAmount(category.amountUsd),
+              context.money.formatAmount(category.amountUsd),
               textDirection: TextDirection.ltr,
               style: UI.typography
                   .amount(const TextStyle(fontSize: 13))

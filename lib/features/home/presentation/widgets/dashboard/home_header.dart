@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/theme/ui.dart';
-import 'package:daftare/features/home/presentation/widgets/exchange_rate/exchange_rate_form.dart';
+import 'package:daftare/features/home/helpers/movement_choices.dart';
 
 /// Shop name and status on the start side, with settings and currency opposite.
 class HomeHeader extends StatelessWidget {
@@ -50,21 +51,31 @@ class HomeHeader extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        GestureDetector(
-          onTap: () => showExchangeRateSheet(context),
-          child: const _CurrencyPill(),
-        ),
+        // Only for shops that work in both currencies (dual_currency_enabled).
+        // The rate itself is changed from the rate banner under the header.
+        if (context.money.dualEnabled) ...[
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: context.money.toggle,
+            child: const _CurrencyPill(),
+          ),
+        ],
       ],
     );
   }
 }
 
+/// Shows the currency the totals are in now; a tap switches USD ⇄ SYP.
+/// Display only: nothing is sent to the server.
 class _CurrencyPill extends StatelessWidget {
   const _CurrencyPill();
 
   @override
   Widget build(BuildContext context) {
+    final code = context.money.shown == MovementCurrency.usd
+        ? AppStrings.usdCode
+        : AppStrings.sypCode;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -76,14 +87,14 @@ class _CurrencyPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            AppStrings.usdCode,
+            code,
             style: UI.typography.labelLarge.copyWith(
               color: AppColors.ink,
             ),
           ),
           const SizedBox(width: 4),
           const Icon(
-            Icons.keyboard_arrow_down,
+            Icons.swap_horiz,
             size: 18,
             color: AppColors.muted,
           ),

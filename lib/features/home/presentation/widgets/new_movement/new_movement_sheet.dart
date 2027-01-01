@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/di/service_locator.dart';
 import 'package:daftare/core/widgets/app_bottom_sheet.dart';
 import 'package:daftare/core/widgets/loading_button_bloc_builder.dart';
@@ -62,13 +63,15 @@ class _NewMovementSheetState extends State<NewMovementSheet> {
   String _customerName = '';
   String? _unmatchedCustomerName;
   var _type = MovementType.income;
-  var _currency = MovementCurrency.usd;
+  // The shop's default_currency, not a fixed USD.
+  var _currency = di<DisplayCurrencyController>().defaultCurrency;
   var _paymentMethod = PaymentMethod.cash;
   String _categoryKey = defaultCategoryKey(MovementType.income);
   DateTime _date = DateTime.now();
-  String? _voicePath;
   String? _amountError;
   String? _rawInput;
+  // The short description the parser extracted (e.g. "بيع قماش").
+  String? _parsedDescription;
   List<String> _missingFields = const [];
   String? _pendingCreatedName;
 
@@ -135,6 +138,7 @@ class _NewMovementSheetState extends State<NewMovementSheet> {
         _date = parsed.occurredAt!;
       }
       _rawInput = _noteController.text.trim();
+      _parsedDescription = parsed.description;
       _missingFields = parsed.missingFields;
     });
     final lookup = parsed.customerName?.trim() ?? '';
@@ -218,10 +222,12 @@ class _NewMovementSheetState extends State<NewMovementSheet> {
                   ? null
                   : _categoryKey,
               occurredAt: _date,
-              description: note,
+              // The parsed short description; the full sentence goes in raw_input.
+              description: (_parsedDescription?.trim().isNotEmpty ?? false)
+                  ? _parsedDescription!.trim()
+                  : note,
               rawInput: _rawInput ?? (note.isEmpty ? null : note),
             ),
-            voicePath: _voicePath,
           ),
         );
   }
@@ -362,8 +368,8 @@ class _NewMovementSheetState extends State<NewMovementSheet> {
                         children: [
                           MovementNoteField(
                             controller: _noteController,
-                            onVoicePath: (path) =>
-                                setState(() => _voicePath = path),
+                            // Spoken sentence → parse right away.
+                            onSpeechDone: _parse,
                           ),
                           const SizedBox(height: 12),
                           UIButton.outlined(

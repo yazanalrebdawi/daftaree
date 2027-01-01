@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:daftare/core/constants/app_sizes.dart';
 import 'package:daftare/core/constants/app_strings.dart';
+import 'package:daftare/core/currency/display_currency.dart';
 import 'package:daftare/core/helpers/usd_formatter.dart';
 import 'package:daftare/core/theme/ui.dart';
 import 'package:daftare/features/home/data/models/dashboard_today_model.dart';
-import 'package:daftare/features/home/helpers/home_formatters.dart';
 
 class DailyProfitCard extends StatelessWidget {
   const DailyProfitCard({required this.summary, super.key});
@@ -43,7 +43,7 @@ class DailyProfitCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                formatSignedUsd(profitCents),
+                context.money.formatSigned(profitCents),
                 textDirection: TextDirection.ltr,
                 style: UI.typography
                     .amount(const TextStyle(fontSize: 36))
@@ -127,7 +127,7 @@ class _TotalTile extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            formatUsd(amountCents),
+            context.money.format(amountCents),
             style: UI.typography
                 .amount(const TextStyle(fontSize: 18))
                 .copyWith(color: color),
